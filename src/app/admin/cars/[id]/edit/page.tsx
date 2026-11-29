@@ -8,6 +8,7 @@ import { DEFAULT_CUSTOMS } from '@/lib/customs';
 import type { Car } from '@/lib/types';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { CarForm } from '@/components/admin/CarForm';
+import { PublishCarButton } from '@/components/admin/PublishCarButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,9 +44,12 @@ export default async function EditCarPage({
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Retour
         </Link>
-        <h1 className="mb-8 mt-4 font-display text-2xl font-bold text-primary">
-          Modifier — {car.title_fr || `${car.make} ${car.model}`}
-        </h1>
+        <div className="mb-8 mt-4 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-2xl font-bold text-primary">
+            Modifier — {car.title_fr || `${car.make} ${car.model}`}
+          </h1>
+          <PublishCarButton carId={car.id} />
+        </div>
         <CarForm car={car} customs={customs} />
       </main>
     </div>

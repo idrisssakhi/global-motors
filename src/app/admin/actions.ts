@@ -2,12 +2,14 @@
 
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
 import { CARS_TAG, CUSTOMS_TAG } from '@/lib/cars';
 import { DEFAULT_CUSTOMS, type CustomsSettings } from '@/lib/customs';
 import { buildSlug } from '@/lib/format';
-import { LEAD_STATUSES, type CarInput, type LeadStatus } from '@/lib/types';
+import { LEAD_STATUSES, type Car, type CarInput, type LeadStatus } from '@/lib/types';
+import { loadSocialSettings, publishCar, type NetworkOutcome } from '@/lib/server/social';
 
 export type ActionResult = { ok: boolean; error?: string };
 
@@ -48,10 +50,23 @@ export async function createCar(input: CarInput): Promise<ActionResult> {
     crypto.randomUUID()
   );
 
-  const { error } = await supabase.from('cars').insert({ ...input, slug });
+  const { data: created, error } = await supabase
+    .from('cars')
+    .insert({ ...input, slug })
+    .select('*')
+    .single();
   if (error) return { ok: false, error: error.message };
 
   revalidateCars();
+
+  // Global "publish new cars" switch: post after the response so saving
+  // stays instant (Meta takes a few seconds per photo).
+  const social = await loadSocialSettings(supabase);
+  if (social?.auto_post && social.fb_page_id && created && input.status !== 'vendu') {
+    after(async () => {
+      await publishCar(supabase, created as Car);
+    });
+  }
   return { ok: true };
 }
 
@@ -145,4 +160,82 @@ export async function updateCustomsSettings(
   revalidatePath('/', 'layout'); // simulator + car pages in both locales
   revalidatePath('/admin', 'layout');
   return { ok: true };
+}
+
+// ── Social networks ──────────────────────────────────────────────────
+
+function revalidateSocial() {
+  revalidatePath('/admin/social');
+}
+
+export async function setSocialAutoPost(enabled: boolean): Promise<ActionResult> {
+  const supabase = await getAdminClient();
+  const { error } = await supabase
+    .from('social_settings')
+    .update({ auto_post: enabled })
+    .eq('id', 1);
+  if (error) return { ok: false, error: error.message };
+  revalidateSocial();
+  return { ok: true };
+}
+
+/** After a Meta login returning several Pages: keep the chosen one. */
+export async function chooseSocialPage(pageId: string): Promise<ActionResult> {
+  const supabase = await getAdminClient();
+  const settings = await loadSocialSettings(supabase);
+  const page = settings?.pending_pages?.find((p) => p.id === pageId);
+  if (!page) return { ok: false, error: 'Page introuvable — reconnectez Facebook.' };
+
+  const { error } = await supabase
+    .from('social_settings')
+    .update({
+      fb_page_id: page.id,
+      fb_page_name: page.name,
+      fb_page_token: page.token,
+      ig_user_id: page.ig_user_id,
+      ig_username: page.ig_username,
+      connected_at: new Date().toISOString(),
+      pending_pages: null,
+    })
+    .eq('id', 1);
+  if (error) return { ok: false, error: error.message };
+  revalidateSocial();
+  return { ok: true };
+}
+
+export async function disconnectSocial(): Promise<ActionResult> {
+  const supabase = await getAdminClient();
+  const { error } = await supabase
+    .from('social_settings')
+    .update({
+      auto_post: false,
+      fb_page_id: null,
+      fb_page_name: null,
+      fb_page_token: null,
+      ig_user_id: null,
+      ig_username: null,
+      connected_at: null,
+      pending_pages: null,
+    })
+    .eq('id', 1);
+  if (error) return { ok: false, error: error.message };
+  revalidateSocial();
+  return { ok: true };
+}
+
+/** Manual "Publier maintenant" from a car's edit page. */
+export async function publishCarNow(
+  carId: string
+): Promise<{ ok: boolean; error?: string; outcomes?: NetworkOutcome[] }> {
+  const supabase = await getAdminClient();
+  const { data: car, error } = await supabase
+    .from('cars')
+    .select('*')
+    .eq('id', carId)
+    .maybeSingle();
+  if (error || !car) return { ok: false, error: error?.message ?? 'Véhicule introuvable.' };
+
+  const outcomes = await publishCar(supabase, car as Car);
+  revalidateSocial();
+  return { ok: outcomes.some((o) => o.ok), outcomes };
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Car, Inbox, Calculator, ExternalLink } from 'lucide-react';
+import { Car, Inbox, Calculator, ExternalLink, Share2 } from 'lucide-react';
 
 import { Logo } from '@/components/Logo';
 import { SignOutButton } from '@/components/admin/SignOutButton';
@@ -11,6 +11,7 @@ const TABS = [
   { href: '/admin', label: 'Véhicules', icon: Car },
   { href: '/admin/leads', label: 'Demandes', icon: Inbox },
   { href: '/admin/customs', label: 'Dédouanement', icon: Calculator },
+  { href: '/admin/social', label: 'Réseaux sociaux', icon: Share2 },
 ] as const;
 
 /** "Véhicules" also owns the car create/edit screens. */
