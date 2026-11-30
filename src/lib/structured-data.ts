@@ -1,6 +1,7 @@
 import { SITE } from '@/lib/site';
 import { absoluteCarImageUrl } from '@/lib/image';
 import { carDescription, carTitle } from '@/lib/car-i18n';
+import { promoOf } from '@/lib/promo';
 import type { Car } from '@/lib/types';
 import type { Locale } from '@/i18n/routing';
 
@@ -51,6 +52,7 @@ export function autoDealerSchema() {
 export function vehicleSchema(car: Car, locale: Locale) {
   const name = carTitle(car, locale, `${car.make} ${car.model} ${car.year}`);
   const description = carDescription(car, locale) || name;
+  const promo = promoOf(car);
 
   return {
     '@context': 'https://schema.org',
@@ -86,6 +88,15 @@ export function vehicleSchema(car: Car, locale: Locale) {
       '@type': 'Offer',
       price: car.price_eur,
       priceCurrency: 'EUR',
+      // Promo: Google reads the previous price as a strikethrough price.
+      priceSpecification: promo
+        ? {
+            '@type': 'UnitPriceSpecification',
+            priceType: 'https://schema.org/StrikethroughPrice',
+            price: promo.oldTtc,
+            priceCurrency: 'EUR',
+          }
+        : undefined,
       availability:
         car.status === 'disponible'
           ? 'https://schema.org/InStock'

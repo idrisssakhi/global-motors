@@ -163,6 +163,7 @@ export function CarFilters({
             <option value="price-desc">{t('sortPriceDesc')}</option>
             <option value="km-asc">{t('sortKm')}</option>
             <option value="year-desc">{t('sortYear')}</option>
+            <option value="promo">{t('sortPromo')}</option>
           </select>
         </label>
       </div>

@@ -12,6 +12,9 @@ export function MobileCarBar({
   title,
   price,
   priceNote,
+  oldPrice,
+  oldPriceLabel,
+  badge,
   whatsappHref,
   whatsappLabel,
   phoneHref,
@@ -21,6 +24,10 @@ export function MobileCarBar({
   title: string;
   price: string;
   priceNote?: string;
+  /** Promo: previous price shown struck through, and a "−12 %" badge. */
+  oldPrice?: string;
+  oldPriceLabel?: string;
+  badge?: string;
   whatsappHref?: string | null;
   whatsappLabel: string;
   phoneHref?: string | null;
@@ -48,8 +55,19 @@ export function MobileCarBar({
     >
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs text-muted">{title}</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            {badge && (
+              <span className="shrink-0 rounded-full bg-accent-600 px-1.5 py-px text-[10px] font-bold tabular-nums text-white">{badge}</span>
+            )}
+            <span className="truncate">{title}</span>
+          </p>
           <p className="font-display text-lg font-semibold leading-tight text-white">
+            {oldPrice && (
+              <>
+                <span className="sr-only">{oldPriceLabel} </span>
+                <s className="me-1.5 text-sm font-normal text-white/50 decoration-accent">{oldPrice}</s>
+              </>
+            )}
             {price}
             {priceNote && <span className="ms-1.5 text-[11px] font-normal text-muted">{priceNote}</span>}
           </p>

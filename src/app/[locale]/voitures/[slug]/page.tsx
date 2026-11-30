@@ -19,6 +19,7 @@ import {
   Cylinder,
   FileText,
   Images,
+  Tag,
 } from 'lucide-react';
 
 import { Link } from '@/i18n/navigation';
@@ -33,6 +34,7 @@ import { ageBracketOf, deliveredEstimates, exportPriceOf } from '@/lib/car-estim
 import { carDescription, carTitle } from '@/lib/car-i18n';
 import { DzBadges } from '@/components/DzBadges';
 import { formatDate, formatDzd, formatNumber, formatPrice } from '@/lib/format';
+import { promoDisplay, promoOf } from '@/lib/promo';
 import { breadcrumbSchema, vehicleSchema } from '@/lib/structured-data';
 import { CarGallery } from '@/components/CarGallery';
 import { CarCard } from '@/components/CarCard';
@@ -91,6 +93,9 @@ export default async function CarDetailPage({
   const title = carTitle(car, loc);
   const description = carDescription(car, loc);
   const sold = car.status === 'vendu';
+  const promo = promoOf(car);
+  const showHT = car.vat_recoverable && car.price_ht != null;
+  const shown = promo && promoDisplay(promo, showHT);
   const routes = dzRoutes(car, customs.ccr_max_cc, customs.ccr_max_age_years);
   const ageBracket = ageBracketOf(car);
   // "Delivered to Algeria" estimate for each route the car qualifies for.
@@ -230,11 +235,42 @@ export default async function CarDetailPage({
               </div>
               {!sold && <DzBadges routes={routes} className="mt-2" />}
 
-              <div className="mt-6 space-y-2 border-t border-white/[0.07] pt-5">
-                {car.vat_recoverable && car.price_ht != null && (
+              {promo && shown && (
+                <div className="relative mt-6 overflow-hidden rounded-2xl border border-accent-600/40 bg-accent-50 p-4">
+                  <div
+                    className="pointer-events-none absolute -end-12 -top-14 h-36 w-36 rounded-full bg-accent-600/25 blur-3xl"
+                    aria-hidden
+                  />
+                  <div className="relative flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-600/20 text-accent-soft">
+                        <Tag className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                      {t('promoTitle')}
+                    </span>
+                    <span className="rounded-full bg-accent-600 px-3 py-1 font-display text-sm font-bold tabular-nums text-white shadow-[0_8px_20px_-8px_rgb(212_16_27/0.9)]">
+                      {t('promoOff', { percent: promo.percent })}
+                    </span>
+                  </div>
+                  <div className="relative mt-3 flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-muted">{t('oldPrice')}</span>
+                    <s className="font-display text-lg tabular-nums text-white/55 decoration-accent decoration-2">
+                      {formatPrice(shown.old, loc)}
+                      {shown.ht ? ` ${t('priceHT')}` : ''}
+                    </s>
+                  </div>
+                  <p className="relative mt-1 text-sm font-semibold text-accent-soft">
+                    {t('savings', { amount: formatPrice(shown.savings, loc) })}
+                    {shown.ht ? ` ${t('priceHT')}` : ''}
+                  </p>
+                </div>
+              )}
+
+              <div className={`${promo ? 'mt-4' : 'mt-6 border-t border-white/[0.07] pt-5'} space-y-2`}>
+                {showHT && (
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm text-muted">{t('priceHT')}</span>
-                    <span className="font-display text-3xl font-semibold text-emerald-300">{formatPrice(car.price_ht, loc)}</span>
+                    <span className="font-display text-3xl font-semibold text-emerald-300">{formatPrice(car.price_ht!, loc)}</span>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between gap-3">
@@ -307,6 +343,9 @@ export default async function CarDetailPage({
           title={title}
           price={formatPrice(car.price_eur, loc)}
           priceNote={car.vat_recoverable && car.price_ht != null ? `${formatPrice(car.price_ht, loc)} ${t('priceHT')}` : undefined}
+          oldPrice={promo ? formatPrice(promo.oldTtc, loc) : undefined}
+          oldPriceLabel={t('oldPrice')}
+          badge={promo ? t('promoOff', { percent: promo.percent }) : undefined}
           whatsappHref={wa}
           whatsappLabel={t('whatsapp')}
           phoneHref={SITE.phone ? SITE.phoneHref : null}

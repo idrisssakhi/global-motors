@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   Sparkles,
   Undo2,
+  Tag,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
@@ -142,6 +143,33 @@ export function CarForm({
   const [priceHt, setPriceHt] = useState(
     initial?.price_ht != null ? String(Number(initial.price_ht)) : ''
   );
+
+  // Promotion: the previous TTC price, struck through on the site.
+  const [promoOn, setPromoOn] = useState(initial?.old_price_eur != null);
+  const [oldPrice, setOldPrice] = useState(
+    initial?.old_price_eur != null ? String(Number(initial.old_price_eur)) : ''
+  );
+  const promoOld = Number(oldPrice);
+  const promoNew = Number(priceTtc);
+  const promoValid = promoOn && promoOld > 0 && promoNew > 0 && promoOld > promoNew;
+  const promoPercent = promoValid
+    ? Math.max(1, Math.round(((promoOld - promoNew) / promoOld) * 100))
+    : null;
+
+  function togglePromo(on: boolean) {
+    setPromoOn(on);
+    // Starting a promo: the current price becomes the "before" price, the
+    // admin then lowers the TTC price (or applies a quick discount).
+    if (on && oldPrice === '' && priceTtc !== '') setOldPrice(priceTtc);
+  }
+
+  /** Quick discount: new TTC = old price − pct %, rounded to the 10 €. */
+  function applyDiscount(pct: number) {
+    const base = Number(oldPrice) > 0 ? Number(oldPrice) : Number(priceTtc);
+    if (!(base > 0)) return;
+    if (oldPrice === '') setOldPrice(String(base));
+    onTtcChange(String(Math.round((base * (1 - pct / 100)) / 10) * 10));
+  }
 
   // Inputs of the live customs preview.
   const [fuel, setFuel] = useState<FuelType>(initial?.fuel ?? 'essence');
@@ -316,6 +344,11 @@ export function CarForm({
       title_ar: textOrNull(fd, 'title_ar'),
       description_fr: textOrNull(fd, 'description_fr'),
       description_ar: textOrNull(fd, 'description_ar'),
+      // old_price_eur comes from migration 20261130120000: only sent when a
+      // promo is (or was) set, so saving works on a database without it.
+      ...(promoOn || initial?.old_price_eur != null
+        ? { old_price_eur: promoOn && oldPrice !== '' ? Number(oldPrice) : null }
+        : {}),
       // English columns come from migration 20261112120000: only sent when
       // used, so the form keeps working on a database without them.
       ...englishFields(fd, initial),
@@ -328,6 +361,10 @@ export function CarForm({
 
     if (!input.make || !input.model || !input.year || !input.price_eur) {
       setError('Marque, modèle, année et prix sont obligatoires.');
+      return;
+    }
+    if (promoOn && !promoValid) {
+      setError('Promotion : l’ancien prix doit être supérieur au prix TTC actuel (ou décochez la promotion).');
       return;
     }
 
@@ -534,6 +571,92 @@ export function CarForm({
               Renseigné → le véhicule est marqué « TVA récupérable » et les prix
               HT &amp; TTC sont affichés. Vide → « TVA non récupérable ».
             </p>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 transition-colors sm:col-span-2 lg:col-span-3 ${
+              promoOn ? 'border-accent/40 bg-accent-50' : 'border-line bg-canvas'
+            }`}
+          >
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={promoOn}
+                onChange={(e) => togglePromo(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[var(--color-accent-600)]"
+              />
+              <span>
+                <span className="flex items-center gap-2 text-sm font-semibold text-primary">
+                  <Tag className="h-4 w-4 text-accent" aria-hidden /> Mettre en promotion
+                </span>
+                <span className="mt-0.5 block text-xs text-muted">
+                  L’ancien prix est barré sur le site, avec le pourcentage de remise
+                  et l’économie réalisée.
+                </span>
+              </span>
+            </label>
+
+            {promoOn && (
+              <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+                <div>
+                  <label className={label} htmlFor="old_price_eur">
+                    Ancien prix TTC (€)
+                  </label>
+                  <input
+                    id="old_price_eur"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={oldPrice}
+                    onChange={(e) => setOldPrice(e.target.value)}
+                    className={field}
+                  />
+                  <p className="mt-1 text-xs text-muted">
+                    Le nouveau prix est le « Prix TTC » ci-dessus.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted">Remise rapide :</span>
+                    {[5, 10, 15, 20].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => applyDiscount(pct)}
+                        className="cursor-pointer rounded-full border border-accent/40 px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent-600 hover:text-white"
+                      >
+                        −{pct} %
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live preview of the price block shown on the site. */}
+                <div className="rounded-xl border border-line bg-surface p-4">
+                  <p className="text-xs font-medium text-muted">Aperçu sur le site</p>
+                  {promoValid ? (
+                    <div className="mt-2 flex items-end justify-between gap-3">
+                      <div>
+                        <s className="text-sm text-muted decoration-accent decoration-2">
+                          {formatPrice(promoOld, 'fr')}
+                        </s>
+                        <p className="font-display text-2xl font-semibold text-primary">
+                          {formatPrice(promoNew, 'fr')}
+                        </p>
+                        <p className="mt-1 inline-flex rounded-md bg-accent-50 px-2 py-0.5 text-xs font-semibold text-accent ring-1 ring-accent/25">
+                          Vous économisez {formatPrice(Math.round(promoOld - promoNew), 'fr')}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-600 px-2.5 py-1 text-sm font-bold text-white">
+                        <Tag className="h-3.5 w-3.5" aria-hidden /> −{promoPercent} %
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-amber-500">
+                      Saisissez un ancien prix supérieur au prix TTC actuel.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <label className={label} htmlFor="mileage_km">

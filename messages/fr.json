@@ -166,7 +166,8 @@
     "removeFilter": "Retirer le filtre",
     "anyBudget": "Budget max · tous",
     "upTo": "Jusqu’à {price}",
-    "fromYear": "À partir de {year}"
+    "fromYear": "À partir de {year}",
+    "sortPromo": "Promotions d’abord"
   },
   "car": {
     "priceTTC": "Prix TTC",
@@ -226,7 +227,14 @@
     "zoomOut": "Dézoomer",
     "download": "Télécharger la photo",
     "fullscreen": "Plein écran",
-    "exitFullscreen": "Quitter le plein écran"
+    "exitFullscreen": "Quitter le plein écran",
+    "promo": "Promo",
+    "promoTitle": "Offre spéciale",
+    "priceDrop": "Prix en baisse",
+    "oldPrice": "Ancien prix",
+    "savings": "Vous économisez {amount}",
+    "savingsShort": "−{amount}",
+    "promoOff": "−{percent} %"
   },
   "status": {
     "disponible": "Disponible",
@@ -532,6 +540,8 @@
     "photoCount": "{count} photos",
     "disclaimer": "Document non contractuel, établi à titre informatif. Prix et disponibilité sous réserve de vente. Les estimations de dédouanement sont indicatives et doivent être confirmées par un conseiller.",
     "page": "Page {page}/{total}",
-    "approx": "env."
+    "approx": "env.",
+    "oldPrice": "Ancien prix",
+    "promoSaving": "Remise"
   }
 }

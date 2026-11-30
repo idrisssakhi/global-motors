@@ -1,5 +1,6 @@
 import type { Car } from '@/lib/types';
 import { dzRoutes, type DzRoute } from '@/lib/eligibility';
+import { promoOf } from '@/lib/promo';
 
 /** Client-safe filtering helpers shared by the server data layer and CarList. */
 
@@ -33,6 +34,7 @@ type CarSummaryFields = Pick<
   | 'price_eur'
   | 'price_ht'
   | 'vat_recoverable'
+  | 'old_price_eur'
   | 'mileage_km'
   | 'fuel'
   | 'gearbox'
@@ -60,6 +62,7 @@ export function toSummary(car: Car): CarSummary {
     price_eur: car.price_eur,
     price_ht: car.price_ht,
     vat_recoverable: car.vat_recoverable,
+    old_price_eur: car.old_price_eur ?? null,
     mileage_km: car.mileage_km,
     fuel: car.fuel,
     gearbox: car.gearbox,
@@ -105,6 +108,10 @@ export function filterCars<T extends CarSummaryFields>(cars: T[], f: CarFilters)
       break;
     case 'year-desc':
       out.sort((a, b) => b.year - a.year);
+      break;
+    case 'promo':
+      // Biggest discount (in %) first; cars without a promo keep their order.
+      out.sort((a, b) => (promoOf(b)?.percent ?? 0) - (promoOf(a)?.percent ?? 0));
       break;
   }
   // Sold cars stay listed (with a "Vendu" stamp) but always after the others.

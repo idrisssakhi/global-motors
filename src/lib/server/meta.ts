@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes }
 
 import { SITE } from '@/lib/site';
 import { storagePathOf } from '@/lib/server/car-image-store';
+import { promoOf } from '@/lib/promo';
 import type { Car, FuelType, GearboxType } from '@/lib/types';
 
 /**
@@ -183,11 +184,16 @@ export function buildCaption(car: Car): string {
     car.vat_recoverable && car.price_ht
       ? `💶 ${eur(car.price_eur)} TTC · ${eur(car.price_ht)} HT (TVA récupérable)`
       : `💶 ${eur(car.price_eur)}`;
+  const promo = promoOf(car);
+  const promoLine = promo
+    ? `🔥 PROMO −${promo.percent} % : ${eur(promo.oldTtc)} → ${eur(car.price_eur)} (−${eur(promo.savings)})`
+    : null;
 
   return [
     `🚗 ${name} — ${car.year}`,
     `📍 ${car.location || `${SITE.showroom.city}, France`}`,
     `• ${specs.join(' · ')}`,
+    promoLine,
     price,
     car.export_dz ? '✅ Éligible à l’export vers l’Algérie' : null,
     '',

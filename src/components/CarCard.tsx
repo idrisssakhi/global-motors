@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Tag } from 'lucide-react';
 
 import { Link } from '@/i18n/navigation';
 import type { CarSummary } from '@/lib/car-filters';
@@ -9,6 +9,7 @@ import { carImageUrl } from '@/lib/image';
 import { carTitle } from '@/lib/car-i18n';
 import { DzBadges } from '@/components/DzBadges';
 import { formatPrice, formatNumber } from '@/lib/format';
+import { promoDisplay, promoOf } from '@/lib/promo';
 import { Logo } from './Logo';
 
 export function CarCard({
@@ -24,11 +25,14 @@ export function CarCard({
   const title = carTitle(car, locale);
   const [cover, hover] = car.images.map(carImageUrl);
   const isSold = car.status === 'vendu';
+  const promo = promoOf(car);
+  const showHT = car.vat_recoverable && car.price_ht != null;
+  const shown = promo && promoDisplay(promo, showHT);
 
   return (
     <Link
       href={`/voitures/${car.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-surface shadow-[var(--shadow-card)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-surface ${promo ? 'border-accent-600/40' : 'border-white/[0.07]'} shadow-[var(--shadow-card)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         {cover ? (
@@ -75,6 +79,15 @@ export function CarCard({
             {t('status.reserve')}
           </div>
         )}
+
+        {promo && (
+          <span
+            className={`absolute start-3 inline-flex items-center gap-1.5 rounded-full bg-accent-600 py-1 pe-3 ps-2 text-xs font-bold tabular-nums text-white shadow-[0_8px_20px_-6px_rgb(212_16_27/0.7)] ring-1 ring-white/20 ${car.status === 'reserve' ? 'top-11' : 'top-3'}`}
+          >
+            <Tag className="h-3.5 w-3.5" aria-hidden />
+            {t('car.promoOff', { percent: promo.percent })}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
@@ -103,10 +116,18 @@ export function CarCard({
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/[0.07] pt-4">
           <div className="min-w-0">
-            {car.vat_recoverable && car.price_ht != null ? (
+            {shown && (
+              <span className="block text-sm tabular-nums text-muted">
+                <span className="sr-only">{t('car.oldPrice')} </span>
+                <s className="decoration-accent/80 decoration-[1.5px]">
+                  {formatPrice(shown.old, locale)}
+                </s>
+              </span>
+            )}
+            {showHT ? (
               <>
                 <span className="font-display text-2xl font-semibold text-emerald-300">
-                  {formatPrice(car.price_ht, locale)}{' '}
+                  {formatPrice(car.price_ht!, locale)}{' '}
                   <span className="text-sm font-medium">{t('car.priceHT')}</span>
                 </span>
                 <span className="block text-[11px] text-muted">
@@ -121,6 +142,11 @@ export function CarCard({
                   {car.vat_recoverable ? ` · ${t('car.vatRecoverable')}` : null}
                 </span>
               </>
+            )}
+            {shown && (
+              <span className="mt-1.5 inline-flex rounded-md bg-accent-50 px-2 py-0.5 text-[11px] font-semibold text-accent-soft ring-1 ring-accent/25">
+                {t('car.savings', { amount: formatPrice(shown.savings, locale) })}{shown.ht ? ` ${t('car.priceHT')}` : ''}
+              </span>
             )}
           </div>
           <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent transition-colors group-hover:text-white">

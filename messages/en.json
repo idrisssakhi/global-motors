@@ -166,7 +166,8 @@
     "removeFilter": "Remove filter",
     "anyBudget": "Max budget · any",
     "upTo": "Up to {price}",
-    "fromYear": "From {year}"
+    "fromYear": "From {year}",
+    "sortPromo": "Deals first"
   },
   "car": {
     "priceTTC": "Price incl. VAT",
@@ -226,7 +227,14 @@
     "zoomOut": "Zoom out",
     "download": "Download photo",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "promo": "Deal",
+    "promoTitle": "Special offer",
+    "priceDrop": "Price drop",
+    "oldPrice": "Was",
+    "savings": "You save {amount}",
+    "savingsShort": "−{amount}",
+    "promoOff": "−{percent}%"
   },
   "status": {
     "disponible": "Available",
@@ -532,6 +540,8 @@
     "photoCount": "{count} photos",
     "disclaimer": "Non-contractual document, provided for information only. Price and availability subject to prior sale. Customs estimates are indicative and must be confirmed by an advisor.",
     "page": "Page {page}/{total}",
-    "approx": "approx."
+    "approx": "approx.",
+    "oldPrice": "Previous price",
+    "promoSaving": "Discount"
   }
 }

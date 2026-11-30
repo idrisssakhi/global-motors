@@ -12,6 +12,7 @@ import { dzRoutes } from '@/lib/eligibility';
 import { formatDate, formatDzd, formatLongDate, formatNumber, formatPrice } from '@/lib/format';
 import { loadCarImages } from '@/lib/server/car-image-store';
 import { SITE } from '@/lib/site';
+import { promoOf } from '@/lib/promo';
 import type { Car } from '@/lib/types';
 
 /**
@@ -164,6 +165,7 @@ function CarReport({ car, locale, customs, photos, L }: Props) {
   const url = `${SITE.url}${locale === 'fr' ? '' : `/${locale}`}/voitures/${car.slug}`;
   const ref = car.id.slice(0, 8).toUpperCase();
   const showHT = car.vat_recoverable && car.price_ht != null;
+  const promo = promoOf(car);
 
   const specs = [
     [t('car.year'), String(car.year)],
@@ -273,6 +275,19 @@ function CarReport({ car, locale, customs, photos, L }: Props) {
                   <Text style={{ alignSelf: rtl ? 'flex-end' : 'flex-start', backgroundColor: C.ink, color: '#ffffff', fontSize: 7.5, fontWeight: 700, paddingVertical: 2, paddingHorizontal: 7, borderRadius: 8, marginBottom: 6 }}>
                     {L.status(car.status)}
                   </Text>
+                )}
+                {promo && (
+                  <View style={{ flexDirection: row, justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.redSoft, borderRadius: 6, paddingVertical: 4, paddingHorizontal: 7, marginBottom: 4 }}>
+                    <Text style={{ fontSize: 8.5, color: C.muted, textAlign: align }}>
+                      {t('report.oldPrice')}{' '}
+                      <Text style={{ textDecoration: 'line-through', color: C.text }}>
+                        {clean(formatPrice(showHT && promo.oldHt != null ? promo.oldHt : promo.oldTtc, locale))}{showHT && promo.oldHt != null ? ` ${t('car.priceHT')}` : ''}
+                      </Text>
+                    </Text>
+                    <Text style={{ fontFamily: display, fontWeight: 700, fontSize: 9, color: '#ffffff', backgroundColor: C.red, borderRadius: 8, paddingVertical: 1.5, paddingHorizontal: 6 }}>
+                      {clean(t('car.promoOff', { percent: promo.percent }))}
+                    </Text>
+                  </View>
                 )}
                 {showHT && <Line label={t('car.priceHT')} value={formatPrice(car.price_ht!, locale)} strong color={C.green} />}
                 <Line label={t('car.priceTTC')} value={formatPrice(car.price_eur, locale)} strong={!showHT} />

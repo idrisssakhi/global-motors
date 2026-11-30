@@ -18,6 +18,8 @@ export interface Car {
   price_eur: number; // prix TTC
   price_ht: number | null; // prix HT (si TVA récupérable)
   vat_recoverable: boolean;
+  /** Previous TTC price — a promo is shown when it is above price_eur (migration 20261130120000). */
+  old_price_eur?: number | null;
   mileage_km: number;
   fuel: FuelType;
   gearbox: GearboxType;

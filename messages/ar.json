@@ -166,7 +166,8 @@
     "removeFilter": "إزالة الفلتر",
     "anyBudget": "الميزانية القصوى · الكل",
     "upTo": "حتى {price}",
-    "fromYear": "ابتداءً من {year}"
+    "fromYear": "ابتداءً من {year}",
+    "sortPromo": "العروض أولاً"
   },
   "car": {
     "priceTTC": "السعر شامل الرسوم",
@@ -226,7 +227,14 @@
     "zoomOut": "تصغير",
     "download": "تنزيل الصورة",
     "fullscreen": "ملء الشاشة",
-    "exitFullscreen": "الخروج من ملء الشاشة"
+    "exitFullscreen": "الخروج من ملء الشاشة",
+    "promo": "عرض",
+    "promoTitle": "عرض خاص",
+    "priceDrop": "تخفيض في السعر",
+    "oldPrice": "السعر السابق",
+    "savings": "توفّر {amount}",
+    "savingsShort": "−{amount}",
+    "promoOff": "−{percent}٪"
   },
   "status": {
     "disponible": "متوفرة",
@@ -532,6 +540,8 @@
     "photoCount": "{count} صورة",
     "disclaimer": "وثيقة غير تعاقدية، للعلم فقط. السعر والتوفر رهن بعدم البيع المسبق. تقديرات الجمركة إرشادية ويؤكدها مستشارنا.",
     "page": "صفحة {page}/{total}",
-    "approx": "حوالي"
+    "approx": "حوالي",
+    "oldPrice": "السعر السابق",
+    "promoSaving": "التخفيض"
   }
 }

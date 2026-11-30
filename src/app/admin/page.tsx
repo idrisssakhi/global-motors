@@ -4,6 +4,7 @@ import { Plus, Pencil, Star, Car as CarIcon, CheckCircle2, Clock, Inbox } from '
 
 import { createClient } from '@/lib/supabase/server';
 import { carImageUrl } from '@/lib/image';
+import { promoOf } from '@/lib/promo';
 import { formatPrice, formatNumber } from '@/lib/format';
 import type { Car, CarStatus } from '@/lib/types';
 import { AdminNav } from '@/components/admin/AdminNav';
@@ -172,7 +173,22 @@ export default async function AdminDashboard() {
                         </div>
                       </td>
                       <td className="px-4 py-3 font-semibold text-primary">
-                        {formatPrice(Number(car.price_eur), 'fr')}
+                        {(() => {
+                          const promo = promoOf(car);
+                          return (
+                            <>
+                              {promo && (
+                                <span className="flex items-center gap-1.5 text-xs font-normal text-muted">
+                                  <s className="decoration-accent">{formatPrice(promo.oldTtc, 'fr')}</s>
+                                  <span className="rounded-full bg-accent-600 px-1.5 py-px text-[10px] font-bold text-white">
+                                    −{promo.percent} %
+                                  </span>
+                                </span>
+                              )}
+                              {formatPrice(Number(car.price_eur), 'fr')}
+                            </>
+                          );
+                        })()}
                       </td>
                       <td className="hidden px-4 py-3 text-muted md:table-cell">
                         {car.year}
