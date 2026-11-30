@@ -107,8 +107,16 @@ export function loginDialogUrl(redirectUri: string, state: string): string {
     redirect_uri: redirectUri,
     state,
     response_type: 'code',
-    scope: META_SCOPES.join(','),
   });
+  // Apps on "Facebook Login for Business" reject a plain scope list
+  // ("Invalid Scopes"): permissions come from a Login Configuration instead.
+  const configId = process.env.META_CONFIG_ID?.trim();
+  if (configId) {
+    q.set('config_id', configId);
+    q.set('override_default_response_type', 'true');
+  } else {
+    q.set('scope', META_SCOPES.join(','));
+  }
   return `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${q}`;
 }
 
