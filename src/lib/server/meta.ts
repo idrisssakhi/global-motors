@@ -271,7 +271,7 @@ export async function inspectPageToken(pageId: string, pageToken: string) {
   }).catch((e: Error) => ({ data: { error: e.message } }));
   const page = await graph<Record<string, unknown>>(`/${pageId}`, {
     token: pageToken,
-    params: { fields: 'id,name,is_published,link' },
+    params: { fields: 'id,name,is_published,link,instagram_business_account{id,username},connected_instagram_account{id,username}' },
   }).catch((e: Error) => ({ error: e.message }));
   const d: Record<string, unknown> = debug.data;
   return {
