@@ -16,6 +16,7 @@ const STATIC_PATHS: { path: string; priority: number; freq: MetadataRoute.Sitema
   { path: '/confidentialite', priority: 0.2, freq: 'yearly' },
   { path: '/conditions-utilisation', priority: 0.2, freq: 'yearly' },
   { path: '/cookies', priority: 0.1, freq: 'yearly' },
+  { path: '/suppression-donnees', priority: 0.1, freq: 'yearly' },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

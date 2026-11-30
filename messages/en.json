@@ -460,7 +460,8 @@
     "serviceCustoms": "Customs estimate",
     "privacy": "Privacy",
     "terms": "Terms of use",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "dataDeletion": "Data deletion"
   },
   "common": {
     "loading": "Loading…",

@@ -460,7 +460,8 @@
     "serviceCustoms": "Estimation douane",
     "privacy": "Confidentialité",
     "terms": "Conditions d’utilisation",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "dataDeletion": "Suppression des données"
   },
   "common": {
     "loading": "Chargement…",

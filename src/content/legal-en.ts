@@ -270,4 +270,37 @@ const cookiesEn: LegalDoc = {
   ],
 };
 
-export const LEGAL_EN: Record<LegalDocKey, LegalDoc> = { privacy: privacyEn, terms: termsEn, cookies: cookiesEn };
+// Required by Meta (App Review): "Data deletion instructions URL".
+const deletionEn: LegalDoc = {
+  title: 'Deleting your data',
+  metaDescription: `How to request deletion of your personal data processed by ${L.name}, including data related to Facebook and Instagram.`,
+  intro: `This page explains how to have ${L.name} delete the personal data it holds about you, in particular through its Facebook / Instagram app.`,
+  sections: [
+    {
+      id: 'facebook',
+      title: '1. Facebook and Instagram data',
+      blocks: [
+        p('Our Meta app is only used to publish our vehicle listings on our own Facebook Page and Instagram account. Website visitors never log in with Facebook: we receive no data from your Facebook or Instagram account.'),
+        p('Only the Page administrator connects the app. We then keep: the Page ID and name, the linked Instagram account ID and username, an encrypted access token, and the history of published posts.'),
+      ],
+    },
+    {
+      id: 'request',
+      title: '2. Requesting deletion',
+      blocks: [
+        list(
+          'Remove the app from Facebook: Settings & privacy → Settings → Business integrations (or Apps and websites) → select the app → Remove.',
+          `Then contact us ${contactEn}, mentioning “Data deletion” and the name of the Page or account concerned.`
+        ),
+        p('We delete the data concerned within 30 days at most and confirm the deletion in writing. Posts already published on our Page can be removed on request.'),
+      ],
+    },
+    {
+      id: 'other',
+      title: '3. Other website data',
+      blocks: [p('For data sent through our forms (contact, test-drive or quote requests), you can exercise your right to erasure the same way. Details are in our [privacy policy](/confidentialite).')],
+    },
+  ],
+};
+
+export const LEGAL_EN: Record<LegalDocKey, LegalDoc> = { privacy: privacyEn, terms: termsEn, cookies: cookiesEn, deletion: deletionEn };

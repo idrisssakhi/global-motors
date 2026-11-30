@@ -24,6 +24,7 @@ export function Footer() {
     { href: '/conditions-utilisation', label: t('footer.terms') },
     { href: '/confidentialite', label: t('footer.privacy') },
     { href: '/cookies', label: t('footer.cookies') },
+    { href: '/suppression-donnees', label: t('footer.dataDeletion') },
   ];
   const services = [
     { href: '/simulateur-dedouanement', label: t('footer.serviceCustoms') },

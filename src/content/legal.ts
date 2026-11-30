@@ -27,7 +27,7 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-export type LegalDocKey = 'privacy' | 'terms' | 'cookies';
+export type LegalDocKey = 'privacy' | 'terms' | 'cookies' | 'deletion';
 
 const p = (text: string): LegalBlock => ({ type: 'p', text });
 const list = (...items: string[]): LegalBlock => ({ type: 'list', items });
@@ -294,6 +294,39 @@ const cookiesFr: LegalDoc = {
   ],
 };
 
+// Required by Meta (App Review): "Data deletion instructions URL".
+const deletionFr: LegalDoc = {
+  title: 'Suppression de vos données',
+  metaDescription: `Comment demander la suppression de vos données personnelles traitées par ${L.name}, y compris celles liées à Facebook et Instagram.`,
+  intro: `Cette page explique comment obtenir la suppression des données personnelles que ${L.name} détient à votre sujet, notamment dans le cadre de son application Facebook / Instagram.`,
+  sections: [
+    {
+      id: 'facebook',
+      title: '1. Données liées à Facebook et Instagram',
+      blocks: [
+        p('Notre application Meta sert uniquement à publier nos annonces de véhicules sur notre propre Page Facebook et notre compte Instagram. Les visiteurs du site ne se connectent jamais avec Facebook : nous ne recevons aucune donnée de votre compte Facebook ou Instagram.'),
+        p('Seul l’administrateur de la Page connecte l’application. Nous conservons alors : l’identifiant et le nom de la Page, l’identifiant et le nom du compte Instagram lié, un jeton d’accès chiffré, et l’historique des publications effectuées.'),
+      ],
+    },
+    {
+      id: 'demande',
+      title: '2. Demander la suppression',
+      blocks: [
+        list(
+          'Retirez l’application depuis Facebook : Paramètres et confidentialité → Paramètres → Intégrations professionnelles (ou Apps et sites web) → sélectionnez l’application → Supprimer.',
+          `Puis contactez-nous ${contactFr}, en indiquant « Suppression de données » et le nom de la Page ou du compte concerné.`
+        ),
+        p('Nous supprimons les données concernées dans un délai de 30 jours au plus et vous confirmons la suppression par écrit. Les publications déjà parues sur notre Page peuvent être supprimées sur simple demande.'),
+      ],
+    },
+    {
+      id: 'autres',
+      title: '3. Autres données du site',
+      blocks: [p('Pour les données transmises via nos formulaires (demandes de contact, d’essai ou de devis), vous pouvez exercer votre droit à l’effacement par les mêmes moyens. Les détails figurent dans notre [politique de confidentialité](/confidentialite).')],
+    },
+  ],
+};
+
 // ─────────────────────────────── AR ───────────────────────────────
 
 const arNotice = p('هذه ترجمة للتسهيل؛ وفي حال وجود أي اختلاف، تكون النسخة الفرنسية هي المرجع.');
@@ -536,9 +569,42 @@ const cookiesAr: LegalDoc = {
   ],
 };
 
+const deletionAr: LegalDoc = {
+  title: 'حذف بياناتكم',
+  metaDescription: `كيفية طلب حذف بياناتكم الشخصية التي تعالجها ${L.name}، بما فيها تلك المرتبطة بفيسبوك وإنستغرام.`,
+  intro: `توضح هذه الصفحة كيفية طلب حذف البيانات الشخصية التي تحتفظ بها ${L.name}، لا سيما في إطار تطبيقها على فيسبوك / إنستغرام.`,
+  sections: [
+    {
+      id: 'facebook',
+      title: '1. البيانات المرتبطة بفيسبوك وإنستغرام',
+      blocks: [
+        arNotice,
+        p('يُستخدم تطبيقنا على Meta فقط لنشر إعلانات سياراتنا على صفحتنا في فيسبوك وحسابنا في إنستغرام. لا يسجّل زوار الموقع الدخول عبر فيسبوك أبداً، ولا نتلقى أي بيانات من حساباتكم على فيسبوك أو إنستغرام.'),
+        p('مسؤول الصفحة وحده يربط التطبيق. ونحتفظ عندئذ بـ: معرّف الصفحة واسمها، ومعرّف حساب إنستغرام المرتبط واسمه، ورمز وصول مشفّر، وسجلّ المنشورات.'),
+      ],
+    },
+    {
+      id: 'demande',
+      title: '2. طلب الحذف',
+      blocks: [
+        list(
+          'أزيلوا التطبيق من فيسبوك: الإعدادات والخصوصية ← الإعدادات ← عمليات التكامل التجارية (أو التطبيقات والمواقع) ← اختاروا التطبيق ← إزالة.',
+          `ثم تواصلوا معنا ${contactAr}، مع ذكر «حذف البيانات» واسم الصفحة أو الحساب المعني.`
+        ),
+        p('نحذف البيانات المعنية خلال 30 يوماً كحد أقصى ونؤكد لكم الحذف كتابياً. ويمكن حذف المنشورات الموجودة على صفحتنا بمجرد الطلب.'),
+      ],
+    },
+    {
+      id: 'autres',
+      title: '3. بيانات الموقع الأخرى',
+      blocks: [p('بالنسبة للبيانات المرسلة عبر نماذجنا (طلبات الاتصال أو التجربة أو عرض السعر)، يمكنكم ممارسة حقكم في المحو بالوسائل نفسها. التفاصيل في [سياسة الخصوصية](/confidentialite).')],
+    },
+  ],
+};
+
 const DOCS: Record<'fr' | 'ar', Record<LegalDocKey, LegalDoc>> = {
-  fr: { privacy: privacyFr, terms: termsFr, cookies: cookiesFr },
-  ar: { privacy: privacyAr, terms: termsAr, cookies: cookiesAr },
+  fr: { privacy: privacyFr, terms: termsFr, cookies: cookiesFr, deletion: deletionFr },
+  ar: { privacy: privacyAr, terms: termsAr, cookies: cookiesAr, deletion: deletionAr },
 };
 
 export function getLegalDoc(locale: string, key: LegalDocKey): LegalDoc {
@@ -550,4 +616,5 @@ export const LEGAL_PATHS: Record<LegalDocKey, string> = {
   privacy: '/confidentialite',
   terms: '/conditions-utilisation',
   cookies: '/cookies',
+  deletion: '/suppression-donnees',
 };

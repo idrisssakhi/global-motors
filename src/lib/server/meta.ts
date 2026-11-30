@@ -250,6 +250,47 @@ export function socialImageUrls(car: Pick<Car, 'images'>): string[] {
 
 // ── Publishing ──────────────────────────────────────────────────────────
 
+/** Prefix Graph errors with the step that failed (keeps the error code). */
+async function step<T>(label: string, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    if (e instanceof GraphError) throw new GraphError(`${label} : ${e.message}`, e.code);
+    throw e;
+  }
+}
+
+/**
+ * What Meta says about a stored Page token: its type, validity and the
+ * permissions actually granted. Used by the admin diagnostic route.
+ */
+export async function inspectPageToken(pageId: string, pageToken: string) {
+  const appToken = `${process.env.META_APP_ID}|${appSecret()}`;
+  const debug = await graph<{ data: Record<string, unknown> }>('/debug_token', {
+    params: { input_token: pageToken, access_token: appToken },
+  }).catch((e: Error) => ({ data: { error: e.message } }));
+  const page = await graph<Record<string, unknown>>(`/${pageId}`, {
+    token: pageToken,
+    params: { fields: 'id,name,is_published,link' },
+  }).catch((e: Error) => ({ error: e.message }));
+  const d: Record<string, unknown> = debug.data;
+  return {
+    graph_version: GRAPH_VERSION,
+    config_id_set: Boolean(process.env.META_CONFIG_ID),
+    token: {
+      type: d.type,
+      is_valid: d.is_valid,
+      app_id: d.app_id,
+      profile_id: d.profile_id,
+      expires_at: d.expires_at,
+      scopes: d.scopes,
+      granular_scopes: d.granular_scopes,
+      error: d.error,
+    },
+    page,
+  };
+}
+
 export type PublishResult = { id: string; permalink: string | null };
 
 /** Multi-photo Page post: upload unpublished photos, then one feed post. */
@@ -261,16 +302,20 @@ export async function publishToFacebook(
 ): Promise<PublishResult> {
   const mediaIds: string[] = [];
   for (const url of imageUrls) {
-    const photo = await graph<{ id: string }>(`/${pageId}/photos`, {
-      token: pageToken,
-      method: 'POST',
-      params: { url, published: 'false' },
-    });
+    const photo = await step('envoi des photos', () =>
+      graph<{ id: string }>(`/${pageId}/photos`, {
+        token: pageToken,
+        method: 'POST',
+        params: { url, published: 'false' },
+      })
+    );
     mediaIds.push(photo.id);
   }
   const params: Record<string, string> = { message: caption };
   mediaIds.forEach((id, i) => (params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id })));
-  const post = await graph<{ id: string }>(`/${pageId}/feed`, { token: pageToken, method: 'POST', params });
+  const post = await step('création de la publication', () =>
+    graph<{ id: string }>(`/${pageId}/feed`, { token: pageToken, method: 'POST', params })
+  );
   const info = await graph<{ permalink_url?: string }>(`/${post.id}`, {
     token: pageToken,
     params: { fields: 'permalink_url' },
