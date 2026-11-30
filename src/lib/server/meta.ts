@@ -101,6 +101,24 @@ async function graph<T>(
 
 // ── Login ───────────────────────────────────────────────────────────────
 
+/**
+ * Public origin of the site. Behind Railway's proxy `request.url` is the
+ * internal address (https://localhost:8080), which Meta would redirect to.
+ * Prefer the proxy's forwarded host, then NEXT_PUBLIC_SITE_URL in production.
+ */
+export function publicOrigin(request: { url: string; headers: Headers }): string {
+  const host = request.headers.get('x-forwarded-host')?.split(',')[0].trim();
+  if (host && !host.startsWith('localhost')) {
+    const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || 'https';
+    return `${proto}://${host}`;
+  }
+  if (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_SITE_URL) {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL).origin;
+  }
+  if (process.env.NODE_ENV === 'production') return 'https://skh-global-motors.fr';
+  return new URL(request.url).origin;
+}
+
 export function loginDialogUrl(redirectUri: string, state: string): string {
   const q = new URLSearchParams({
     client_id: process.env.META_APP_ID ?? '',

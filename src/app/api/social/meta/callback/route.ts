@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
-import { pagesFromLoginCode } from '@/lib/server/meta';
+import { pagesFromLoginCode, publicOrigin } from '@/lib/server/meta';
 
 const STATE_COOKIE = 'skh_meta_oauth_state';
 
@@ -14,7 +14,7 @@ function sameState(a: string | undefined, b: string | null): boolean {
 /** Facebook Login redirect target: store the Page (or let the admin pick one). */
 export async function GET(request: NextRequest) {
   const back = (query: string) => {
-    const res = NextResponse.redirect(new URL(`/admin/social?${query}`, request.url));
+    const res = NextResponse.redirect(new URL(`/admin/social?${query}`, publicOrigin(request)));
     res.cookies.delete({ name: STATE_COOKIE, path: '/api/social/meta' });
     return res;
   };
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.redirect(new URL('/admin/login', request.url));
+  if (!user) return NextResponse.redirect(new URL('/admin/login', publicOrigin(request)));
 
   const params = request.nextUrl.searchParams;
   if (!sameState(request.cookies.get(STATE_COOKIE)?.value, params.get('state'))) {
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   if (!code) return back('error=denied'); // admin cancelled the dialog
 
   try {
-    const redirectUri = new URL('/api/social/meta/callback', request.url).toString();
+    const redirectUri = new URL('/api/social/meta/callback', publicOrigin(request)).toString();
     const pages = await pagesFromLoginCode(code, redirectUri);
     if (!pages.length) return back('error=no_page');
 
