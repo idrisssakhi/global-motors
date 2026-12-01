@@ -25,9 +25,17 @@ export function alternates(locale: string, path: string) {
 
 /**
  * Complete per-page metadata: title, description, canonical/hreflang, Open
- * Graph and Twitter card. The share image comes from app/opengraph-image.
+ * Graph and Twitter card. The share image comes from app/opengraph-image
+ * unless the page passes its own (e.g. a car photo for WhatsApp previews).
  */
-export function pageMeta(locale: string, path: string, title: string, description: string): Metadata {
+export function pageMeta(
+  locale: string,
+  path: string,
+  title: string,
+  description: string,
+  image?: { url: string; alt: string }
+): Metadata {
+  const ogImage = image ?? OG_IMAGE;
   const loc: Locale = routing.locales.includes(locale as Locale) ? (locale as Locale) : 'fr';
   const alt = alternates(locale, path);
   return {
@@ -42,9 +50,9 @@ export function pageMeta(locale: string, path: string, title: string, descriptio
       url: alt.canonical,
       locale: OG_LOCALE[loc],
       alternateLocale: routing.locales.filter((l) => l !== loc).map((l) => OG_LOCALE[l]),
-      images: [OG_IMAGE],
+      images: [ogImage],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE.url] },
+    twitter: { card: 'summary_large_image', title, description, images: [ogImage.url] },
   };
 }
 

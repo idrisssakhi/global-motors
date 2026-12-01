@@ -199,6 +199,24 @@ export function carPageUrl(car: Pick<Car, 'slug'>): string {
 }
 
 export function buildCaption(car: Car): string {
+  return captionLines(car, true);
+}
+
+/**
+ * Message for the WhatsApp community group: same content as the Facebook
+ * caption, minus hashtags (they mean nothing on WhatsApp). The car page URL is
+ * the only link, so WhatsApp builds its preview card from that page's og:image.
+ */
+export function buildWhatsAppMessage(car: Car): string {
+  return captionLines(car, false);
+}
+
+/** WhatsApp "choose a chat" link with the message pre-filled. */
+export function whatsappShareUrl(car: Car): string {
+  return `https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(car))}`;
+}
+
+function captionLines(car: Car, hashtags: boolean): string {
   const name = car.title_fr || [car.make, car.model, car.version].filter(Boolean).join(' ');
   const specs = [
     `${new Intl.NumberFormat('fr-FR').format(car.mileage_km)} km`,
@@ -225,14 +243,18 @@ export function buildCaption(car: Car): string {
     '',
     `👉 Photos, détails et simulateur de dédouanement : ${carPageUrl(car)}`,
     `📞 ${SITE.phone} (WhatsApp)`,
-    '',
-    [
-      '#SKHGlobalMotors',
-      hashtag(car.make),
-      hashtag(`${car.make}${car.model}`),
-      '#voitureoccasion',
-      car.export_dz ? '#exportAlgerie' : '#France',
-    ].join(' '),
+    ...(hashtags
+      ? [
+          '',
+          [
+            '#SKHGlobalMotors',
+            hashtag(car.make),
+            hashtag(`${car.make}${car.model}`),
+            '#voitureoccasion',
+            car.export_dz ? '#exportAlgerie' : '#France',
+          ].join(' '),
+        ]
+      : []),
   ]
     .filter((l) => l !== null)
     .join('\n');

@@ -9,6 +9,8 @@ import { formatPrice, formatNumber } from '@/lib/format';
 import type { Car, CarStatus } from '@/lib/types';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { DeleteCarButton } from '@/components/admin/DeleteCarButton';
+import { WhatsAppShareLink } from '@/components/admin/WhatsAppShareLink';
+import { whatsappShareUrl } from '@/lib/server/meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -211,6 +213,9 @@ export default async function AdminDashboard() {
                             <Pencil className="h-3.5 w-3.5" aria-hidden />
                             Modifier
                           </Link>
+                          {car.status !== 'vendu' && (
+                            <WhatsAppShareLink href={whatsappShareUrl(car)} compact />
+                          )}
                           <DeleteCarButton
                             id={car.id}
                             images={car.images}

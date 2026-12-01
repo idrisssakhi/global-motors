@@ -9,6 +9,8 @@ import type { Car } from '@/lib/types';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { CarForm } from '@/components/admin/CarForm';
 import { PublishCarButton } from '@/components/admin/PublishCarButton';
+import { WhatsAppShareLink } from '@/components/admin/WhatsAppShareLink';
+import { whatsappShareUrl } from '@/lib/server/meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +50,10 @@ export default async function EditCarPage({
           <h1 className="font-display text-2xl font-bold text-primary">
             Modifier — {car.title_fr || `${car.make} ${car.model}`}
           </h1>
-          <PublishCarButton carId={car.id} />
+          <div className="flex flex-wrap items-start gap-3">
+            {car.status !== 'vendu' && <WhatsAppShareLink href={whatsappShareUrl(car)} />}
+            <PublishCarButton carId={car.id} />
+          </div>
         </div>
         <CarForm car={car} customs={customs} />
       </main>

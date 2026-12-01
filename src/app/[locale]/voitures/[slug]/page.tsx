@@ -26,6 +26,8 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { SITE, whatsappLink } from '@/lib/site';
 import { pageMeta, videoEmbed } from '@/lib/seo';
+import { storagePathOf } from '@/lib/server/car-image-store';
+import { SHARE_IMAGE_WIDTH } from '@/lib/share-image';
 import { getAllSlugs, getCarBySlug, getCustomsSettings, getRelatedCars } from '@/lib/cars';
 import { toSummary } from '@/lib/car-filters';
 import { toCustomsFuel } from '@/lib/customs';
@@ -67,7 +69,12 @@ export async function generateMetadata({
     carDescription(car, locale) ||
     `${title} — ${formatPrice(car.price_eur, locale as Locale)}`;
 
-  return pageMeta(locale, `/voitures/${slug}`, `${title} — ${SITE.name}`, description);
+  // First photo as the share card, so WhatsApp/Facebook link previews show
+  // the car. Small width keeps it under WhatsApp's preview size limit.
+  const photo = car.images.map(storagePathOf).find(Boolean);
+  const image = photo ? { url: `/social-img/${photo}?w=${SHARE_IMAGE_WIDTH}`, alt: title } : undefined;
+
+  return pageMeta(locale, `/voitures/${slug}`, `${title} — ${SITE.name}`, description, image);
 }
 
 export default async function CarDetailPage({
