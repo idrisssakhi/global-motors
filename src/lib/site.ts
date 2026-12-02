@@ -91,6 +91,9 @@ export const SITE = {
     google: 'https://share.google/6tL8FzaoFelJ3KVvT',
   },
 
+  /** WhatsApp community group: every new car is announced there first. */
+  whatsappGroup: 'https://chat.whatsapp.com/LoypoGBn8P11tAeytcft6Q',
+
   serviceAreas: ['France', 'Europe', 'Belgique / Belgium', 'Allemagne / Germany', 'Espagne / Spain', 'Italie / Italy', 'Pays-Bas / Netherlands', 'Luxembourg', 'Algérie / Algeria', 'Tunisie / Tunisia', 'Maroc / Morocco'],
 
   /**
@@ -126,18 +129,8 @@ export const SITE = {
     name: 'SKH Tech Labs',
   },
 
-  /** Media credits (CC BY 4.0) — displayed in the footer. */
+  /** Third-party media credits — displayed in the footer. */
   credits: [
-    {
-      label: 'Ferrari F80 — VictorDoesCars',
-      href: 'https://commons.wikimedia.org/wiki/File:2025-08-15_Monterey_Ferrari_F80.webm',
-      license: 'CC BY 4.0',
-    },
-    {
-      label: 'Aston Martin Valour — VictorDoesCars',
-      href: 'https://commons.wikimedia.org/wiki/File:2025-08-14_Monterey_Aston_Martin_Valour.webm',
-      license: 'CC BY 4.0',
-    },
     {
       label: 'Silhouette Golf VIII tracée d’après une photo de Vauxford',
       href: 'https://commons.wikimedia.org/wiki/File:2020_Volkswagen_Golf_Style_1.5_Side.jpg',

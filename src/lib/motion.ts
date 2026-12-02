@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /**
  * Site-wide "pause animations" preference (WCAG 2.2.2). Stored on
  * <html data-motion="paused"> so CSS loops stop (globals.css), mirrored to
- * localStorage, and exposed to JS (background videos) through a hook.
+ * localStorage, and exposed to JS through a hook.
  */
 const KEY = 'gm-motion';
 const EVENT = 'gm-motion-change';

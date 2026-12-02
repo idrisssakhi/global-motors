@@ -40,9 +40,9 @@
     "emptyTitle": "Our stock is on its way.",
     "emptyText": "New vehicles are being prepared. Tell us the model you are looking for: we will find it for you in Europe.",
     "emptyCta": "Start a tailored search",
-    "videoEyebrow": "Premium sourcing",
-    "videoTitle": "Every vehicle deserves an entrance.",
-    "videoText": "Real photos, verified history, video on request: you see exactly what you are buying before it goes to sea.",
+    "showcaseEyebrow": "Premium sourcing",
+    "showcaseTitle": "Every vehicle deserves an entrance.",
+    "showcaseText": "Real photos, verified history, video on request: you see exactly what you are buying before it goes to sea.",
     "processEyebrow": "Turnkey export",
     "processTitle": "From Paris to Algiers, in four steps.",
     "processSubtitle": "A single point of contact, from choosing the vehicle to handing over the keys.",
@@ -470,7 +470,12 @@
     "backHome": "Back to home",
     "whatsappLabel": "Chat on WhatsApp",
     "whatsappMessage": "Hello SKH Global Motors, I would like some information.",
-    "followUs": "Follow us"
+    "followUs": "Follow us",
+    "waGroupEyebrow": "New arrivals",
+    "waGroupTitle": "Be first to see every new car",
+    "waGroupText": "Join our WhatsApp group: each new vehicle is posted there with photos and price, before it goes online.",
+    "waGroupCta": "Join the WhatsApp group",
+    "waGroupShort": "WhatsApp group — new cars"
   },
   "legalDocs": {
     "updated": "Last updated: {date}",

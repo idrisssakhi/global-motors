@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageCircle, BellRing } from 'lucide-react';
 
 import { Link } from '@/i18n/navigation';
 import { SITE, MAPS_URL, whatsappLink } from '@/lib/site';
@@ -67,6 +67,13 @@ export function Footer() {
               <li>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-ink/80 hover:text-accent">
                   <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+                </a>
+              </li>
+            )}
+            {SITE.whatsappGroup && (
+              <li>
+                <a href={SITE.whatsappGroup} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-ink/80 hover:text-accent">
+                  <BellRing className="h-4 w-4" aria-hidden /> {t('common.waGroupShort')}
                 </a>
               </li>
             )}
@@ -139,7 +146,7 @@ export function Footer() {
               </ul>
             </div>
             <div className="flex flex-col gap-3 sm:items-end">
-              {/* Pause looping videos/animations (WCAG 2.2.2) — moved here from the header. */}
+              {/* Pause looping animations (WCAG 2.2.2) — moved here from the header. */}
               <MotionToggle withLabel />
               <p>
                 {t('footer.developedBy')}{' '}

@@ -7,7 +7,7 @@ import { SITE, SHOWROOM_ADDRESS } from '@/lib/site';
 import { pageMeta } from '@/lib/seo';
 import { formatDate } from '@/lib/format';
 import { PageHero } from '@/components/PageHero';
-import { AutoplayVideo } from '@/components/AutoplayVideo';
+import { BrandScene } from '@/components/BrandScene';
 import { SpotlightCard } from '@/components/SpotlightCard';
 import { FadeIn } from '@/components/FadeIn';
 
@@ -62,7 +62,7 @@ export default async function AboutPage({
           </FadeIn>
           <FadeIn delay={0.1}>
             <div className="relative overflow-hidden rounded-3xl border border-white/[0.07]">
-              <AutoplayVideo src="/videos/aston-martin-valour.webm" className="aspect-[4/3] w-full object-cover" />
+              <BrandScene className="relative aspect-[4/3] w-full" />
               <div className="absolute inset-0 bg-linear-to-t from-canvas/70 to-transparent" aria-hidden />
             </div>
           </FadeIn>

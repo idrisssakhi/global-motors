@@ -22,14 +22,15 @@ import { toSummary } from '@/lib/car-filters';
 import { autoDealerSchema, faqSchema } from '@/lib/structured-data';
 import { Hero } from '@/components/home/Hero';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
-import { VideoShowcase } from '@/components/home/VideoShowcase';
+import { Showcase } from '@/components/home/Showcase';
 import { ProcessRoute } from '@/components/home/ProcessRoute';
 import { Markets } from '@/components/home/Markets';
 import { SectionHeading } from '@/components/SectionHeading';
 import { CarCard } from '@/components/CarCard';
 import { CustomsSimulator } from '@/components/CustomsSimulator';
 import { SpotlightCard } from '@/components/SpotlightCard';
-import { AutoplayVideo } from '@/components/AutoplayVideo';
+import { BrandScene } from '@/components/BrandScene';
+import { WhatsAppGroupCta } from '@/components/WhatsAppGroupCta';
 import { LeadForm } from '@/components/LeadForm';
 import { FadeIn } from '@/components/FadeIn';
 import { Faq } from '@/components/Faq';
@@ -76,10 +77,7 @@ export default async function HomePage({
         <section className="container-x py-24 sm:py-32">
           <FadeIn>
             <Link href="/contact" className="group relative block overflow-hidden rounded-3xl border border-white/[0.07]">
-              <AutoplayVideo
-                src="/videos/aston-martin-valour.webm"
-                className="h-[60svh] min-h-[420px] w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105"
-              />
+              <BrandScene className="relative h-[60svh] min-h-[420px] w-full transition-transform duration-[1.2s] group-hover:scale-105" />
               <div className="absolute inset-0 bg-linear-to-t from-canvas via-canvas/50 to-transparent" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-7 sm:p-12 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
@@ -131,6 +129,13 @@ export default async function HomePage({
       ) : (
         tailoredSearch
       )}
+
+      {/* New-arrival alerts on WhatsApp */}
+      <section className="container-x pb-24 sm:pb-32">
+        <FadeIn>
+          <WhatsAppGroupCta />
+        </FadeIn>
+      </section>
 
       <ProcessRoute />
 
@@ -192,19 +197,18 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* Premium sourcing — video, near the end of the page */}
-      <VideoShowcase
-        src="/videos/ferrari-f80.webm"
-        eyebrow={t('videoEyebrow')}
-        title={t('videoTitle')}
-        text={t('videoText')}
+      {/* Premium sourcing — brand scene, near the end of the page */}
+      <Showcase
+        eyebrow={t('showcaseEyebrow')}
+        title={t('showcaseTitle')}
+        text={t('showcaseText')}
       />
 
       {/* CTA */}
       <section className="container-x">
         <FadeIn>
           <div className="grain relative overflow-hidden rounded-3xl border border-accent/20">
-            <AutoplayVideo src="/videos/aston-martin-valour.webm" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+            <BrandScene className="absolute inset-0 opacity-30" />
             <div className="absolute inset-0 bg-linear-to-r from-canvas via-canvas/90 to-canvas/60 rtl:bg-linear-to-l" aria-hidden />
             <div className="relative grid gap-10 p-7 sm:p-12 lg:grid-cols-2 lg:items-center">
               <div>

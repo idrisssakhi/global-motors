@@ -2,16 +2,14 @@
 
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { AutoplayVideo } from '@/components/AutoplayVideo';
+import { BrandScene } from '@/components/BrandScene';
 
-/** A framed video that grows to full-bleed as it scrolls into view. */
-export function VideoShowcase({
-  src,
+/** A framed brand scene that grows to full-bleed as it scrolls into view. */
+export function Showcase({
   eyebrow,
   title,
   text,
 }: {
-  src: string;
   eyebrow: string;
   title: string;
   text: string;
@@ -22,7 +20,7 @@ export function VideoShowcase({
 
   const scale = useTransform(scrollYProgress, [0, 0.42], [0.84, 1]);
   const radius = useTransform(scrollYProgress, [0, 0.42], [36, 0]);
-  const videoY = useTransform(scrollYProgress, [0, 1], ['-10%', '10%']);
+  const sceneY = useTransform(scrollYProgress, [0, 1], ['-10%', '10%']);
   const textY = useTransform(scrollYProgress, [0.2, 0.55], [60, 0]);
   const textOpacity = useTransform(scrollYProgress, [0.2, 0.5], [0, 1]);
 
@@ -32,11 +30,12 @@ export function VideoShowcase({
         style={reduce ? undefined : { scale, borderRadius: radius }}
         className="relative h-[88svh] min-h-[520px] overflow-hidden rounded-3xl will-change-transform"
       >
-        <AutoplayVideo
-          src={src}
-          className="absolute inset-0 h-[120%] w-full -translate-y-[8%] object-cover"
-          style={reduce ? undefined : { y: videoY }}
-        />
+        <motion.div
+          className="absolute inset-0 h-[120%] w-full -translate-y-[8%]"
+          style={reduce ? undefined : { y: sceneY }}
+        >
+          <BrandScene className="absolute inset-0" />
+        </motion.div>
         <div className="absolute inset-0 bg-linear-to-t from-canvas via-canvas/40 to-canvas/10" aria-hidden />
         <div className="absolute inset-0 bg-linear-to-r from-canvas/70 to-transparent rtl:bg-linear-to-l" aria-hidden />
 

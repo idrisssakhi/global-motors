@@ -440,6 +440,37 @@ html[dir='rtl'] .marquee-track {
   animation: gm-route-dot 3.5s ease-in-out infinite alternate;
 }
 
+/* BrandScene: original night-road scene (replaces the stock videos). */
+@keyframes bs-trail {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bs-dashes {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+.brand-scene .bs-trail {
+  animation: bs-trail 2.5s linear infinite;
+}
+.brand-scene .bs-trail-red {
+  animation-direction: reverse;
+}
+.brand-scene .bs-dashes {
+  animation: bs-dashes 0.6s linear infinite;
+}
+.brand-scene .bs-pulse {
+  transform-origin: 50% 46%;
+  animation: gm-beam 6s ease-in-out infinite;
+}
+.brand-scene .bs-float {
+  animation: gm-float 6s ease-in-out infinite;
+}
+
 /* Reduced motion: decorative loops stop at their resting (end) state and
    every other animation/transition collapses to an instant change. */
 @media (prefers-reduced-motion: reduce) {
@@ -450,7 +481,8 @@ html[dir='rtl'] .marquee-track {
   .skeleton-shimmer,
   .marquee-track,
   .hero-anim,
-  .hero-anim * {
+  .hero-anim *,
+  .brand-scene * {
     animation: none !important;
   }
   *,
@@ -468,6 +500,7 @@ html[data-motion='paused'] .animate-scroll-dot,
 html[data-motion='paused'] .animate-pulse-ring,
 html[data-motion='paused'] .skeleton-shimmer,
 html[data-motion='paused'] .marquee-track,
-html[data-motion='paused'] .hero-anim * {
+html[data-motion='paused'] .hero-anim *,
+html[data-motion='paused'] .brand-scene * {
   animation: none !important;
 }

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Pause, Play } from 'lucide-react';
 import { restoreMotionPreference, setMotionPaused, useMotionPaused } from '@/lib/motion';
 
-/** Pauses the looping animations and background videos site-wide (WCAG 2.2.2). */
+/** Pauses the looping animations site-wide (WCAG 2.2.2). */
 export function MotionToggle({ className = '', withLabel = false }: { className?: string; withLabel?: boolean }) {
   const t = useTranslations('nav');
   const paused = useMotionPaused();

@@ -9,6 +9,7 @@ import { toSummary } from '@/lib/car-filters';
 import { breadcrumbSchema } from '@/lib/structured-data';
 import { CarList } from '@/components/CarList';
 import { PageHero } from '@/components/PageHero';
+import { WhatsAppGroupCta } from '@/components/WhatsAppGroupCta';
 import { JsonLd } from '@/components/JsonLd';
 
 // Static + on-demand revalidation from the admin actions; filtering is client-side.
@@ -46,6 +47,7 @@ export default async function CarsPage({
       />
       <PageHero eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
       <div className="container-x py-12">
+        <WhatsAppGroupCta className="mb-10" />
         <CarList cars={cars.map(toSummary)} makes={makes} soldTotal={soldTotal} locale={locale as Locale} />
       </div>
     </>
