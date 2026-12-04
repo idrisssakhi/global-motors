@@ -170,6 +170,9 @@
     "sortPromo": "Promotions d’abord"
   },
   "car": {
+    "incomingTitle": "Véhicule en arrivage",
+    "incomingDesc": "Ce véhicule est en cours d’acheminement : réservez-le dès maintenant et profitez d’un prix plus avantageux qu’une fois arrivé en stock.",
+    "incomingShort": "Prix avantageux",
     "priceTTC": "Prix TTC",
     "priceHT": "Prix HT",
     "vatRecoverable": "TVA récupérable",
@@ -238,6 +241,7 @@
   },
   "status": {
     "disponible": "Disponible",
+    "en_arrivage": "En arrivage",
     "reserve": "Réservé",
     "vendu": "Vendu"
   },

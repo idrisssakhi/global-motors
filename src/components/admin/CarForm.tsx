@@ -61,6 +61,7 @@ const FUEL_LABELS: Record<FuelType, string> = {
 
 const STATUS_LABELS: Record<CarInput['status'], string> = {
   disponible: 'Disponible',
+  en_arrivage: 'En arrivage',
   reserve: 'Réservé',
   vendu: 'Vendu',
 };
@@ -1056,6 +1057,9 @@ export function CarForm({
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-xs text-muted">
+              « En arrivage » : véhicule en transit, affiché avec la mention « prix plus avantageux ».
+            </p>
           </div>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-primary">
             <input

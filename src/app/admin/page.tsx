@@ -16,12 +16,14 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_BADGE: Record<CarStatus, string> = {
   disponible: 'bg-emerald-500/15 text-emerald-300',
+  en_arrivage: 'bg-sky-500/15 text-sky-300',
   reserve: 'bg-amber-500/15 text-amber-300',
   vendu: 'bg-white/10 text-muted',
 };
 
 const STATUS_LABEL: Record<CarStatus, string> = {
   disponible: 'Disponible',
+  en_arrivage: 'En arrivage',
   reserve: 'Réservé',
   vendu: 'Vendu',
 };

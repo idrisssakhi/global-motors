@@ -1,6 +1,6 @@
 export type FuelType = 'essence' | 'diesel' | 'hybride' | 'electrique' | 'gpl';
 export type GearboxType = 'manuelle' | 'automatique';
-export type CarStatus = 'disponible' | 'reserve' | 'vendu';
+export type CarStatus = 'disponible' | 'en_arrivage' | 'reserve' | 'vendu';
 export type LeadKind = 'contact' | 'vehicule' | 'dedouanement' | 'recherche';
 export type LeadStatus = 'nouveau' | 'en_cours' | 'traite';
 
@@ -68,5 +68,5 @@ export const FUEL_TYPES: FuelType[] = [
   'gpl',
 ];
 export const GEARBOX_TYPES: GearboxType[] = ['automatique', 'manuelle'];
-export const CAR_STATUSES: CarStatus[] = ['disponible', 'reserve', 'vendu'];
+export const CAR_STATUSES: CarStatus[] = ['disponible', 'en_arrivage', 'reserve', 'vendu'];
 export const LEAD_STATUSES: LeadStatus[] = ['nouveau', 'en_cours', 'traite'];

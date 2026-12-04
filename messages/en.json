@@ -170,6 +170,9 @@
     "sortPromo": "Deals first"
   },
   "car": {
+    "incomingTitle": "Incoming vehicle",
+    "incomingDesc": "This vehicle is on its way to us: reserve it now and benefit from a more advantageous price than once it is in stock.",
+    "incomingShort": "Better price",
     "priceTTC": "Price incl. VAT",
     "priceHT": "Price excl. VAT",
     "vatRecoverable": "VAT recoverable",
@@ -238,6 +241,7 @@
   },
   "status": {
     "disponible": "Available",
+    "en_arrivage": "Incoming",
     "reserve": "Reserved",
     "vendu": "Sold"
   },

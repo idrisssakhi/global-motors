@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Tag } from 'lucide-react';
+import { ArrowRight, Ship, Tag } from 'lucide-react';
 
 import { Link } from '@/i18n/navigation';
 import type { CarSummary } from '@/lib/car-filters';
@@ -80,9 +80,17 @@ export function CarCard({
           </div>
         )}
 
+        {car.status === 'en_arrivage' && (
+          <div className="absolute inset-x-0 top-0 flex items-center justify-center gap-1.5 bg-sky-500/90 py-1.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-black backdrop-blur">
+            <Ship className="h-3.5 w-3.5" aria-hidden />
+            {t('status.en_arrivage')}
+            <span className="normal-case tracking-normal">· {t('car.incomingShort')}</span>
+          </div>
+        )}
+
         {promo && (
           <span
-            className={`absolute start-3 inline-flex items-center gap-1.5 rounded-full bg-accent-600 py-1 pe-3 ps-2 text-xs font-bold tabular-nums text-white shadow-[0_8px_20px_-6px_rgb(212_16_27/0.7)] ring-1 ring-white/20 ${car.status === 'reserve' ? 'top-11' : 'top-3'}`}
+            className={`absolute start-3 inline-flex items-center gap-1.5 rounded-full bg-accent-600 py-1 pe-3 ps-2 text-xs font-bold tabular-nums text-white shadow-[0_8px_20px_-6px_rgb(212_16_27/0.7)] ring-1 ring-white/20 ${car.status === 'reserve' || car.status === 'en_arrivage' ? 'top-11' : 'top-3'}`}
           >
             <Tag className="h-3.5 w-3.5" aria-hidden />
             {t('car.promoOff', { percent: promo.percent })}

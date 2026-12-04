@@ -32,7 +32,7 @@ ${SITE.phone ? `- Phone / WhatsApp: ${SITE.phone}\n` : ''}${SITE.email ? `- E-ma
 
 ## Vehicles currently listed
 
-${cars.filter((c) => c.status !== 'vendu').length ? cars.filter((c) => c.status !== 'vendu').map((c) => `- [${c.make} ${c.model}${c.version ? ` ${c.version}` : ''} (${c.year})](${base}/voitures/${c.slug}): ${eur.format(c.price_eur)}, ${c.mileage_km.toLocaleString('fr-FR')} km${c.status === 'vendu' ? ' (SOLD)' : c.status === 'reserve' ? ' (reserved)' : ''}`).join('\n') : '- No vehicle listed at the moment.'}
+${cars.filter((c) => c.status !== 'vendu').length ? cars.filter((c) => c.status !== 'vendu').map((c) => `- [${c.make} ${c.model}${c.version ? ` ${c.version}` : ''} (${c.year})](${base}/voitures/${c.slug}): ${eur.format(c.price_eur)}, ${c.mileage_km.toLocaleString('fr-FR')} km${c.status === 'vendu' ? ' (SOLD)' : c.status === 'reserve' ? ' (reserved)' : c.status === 'en_arrivage' ? ' (incoming, better price before arrival)' : ''}`).join('\n') : '- No vehicle listed at the moment.'}
 
 ## Legal
 

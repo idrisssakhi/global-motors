@@ -242,6 +242,18 @@ export default async function CarDetailPage({
               </div>
               {!sold && <DzBadges routes={routes} className="mt-2" />}
 
+              {car.status === 'en_arrivage' && (
+                <div className="mt-6 flex gap-3 rounded-2xl border border-sky-400/30 bg-sky-500/[0.08] p-4">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky-500/20 text-sky-300">
+                    <Ship className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-white">{t('incomingTitle')}</p>
+                    <p className="mt-0.5 text-sm text-muted">{t('incomingDesc')}</p>
+                  </div>
+                </div>
+              )}
+
               {promo && shown && (
                 <div className="relative mt-6 overflow-hidden rounded-2xl border border-accent-600/40 bg-accent-50 p-4">
                   <div

@@ -237,6 +237,9 @@ function captionLines(car: Car, hashtags: boolean): string {
     `🚗 ${name} — ${car.year}`,
     `📍 ${car.location || `${SITE.showroom.city}, France`}`,
     `• ${specs.join(' · ')}`,
+    car.status === 'en_arrivage'
+      ? '🚢 EN ARRIVAGE : réservez-le avant son arrivée et profitez d’un prix plus avantageux'
+      : null,
     promoLine,
     price,
     car.export_dz ? '✅ Éligible à l’export vers l’Algérie' : null,

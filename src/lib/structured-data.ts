@@ -100,7 +100,9 @@ export function vehicleSchema(car: Car, locale: Locale) {
       availability:
         car.status === 'disponible'
           ? 'https://schema.org/InStock'
-          : car.status === 'reserve'
+          : car.status === 'en_arrivage'
+            ? 'https://schema.org/PreOrder'
+            : car.status === 'reserve'
             ? 'https://schema.org/LimitedAvailability'
             : 'https://schema.org/OutOfStock',
       url: `${SITE.url}/voitures/${car.slug}`,
