@@ -13,13 +13,14 @@ import {
   Sparkles,
   Undo2,
   Tag,
+  Briefcase,
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { carImageUrl } from '@/lib/image';
 import { compressImage, extensionFor, uploadCarImage } from '@/lib/car-images';
 import type { StageProgress } from '@/lib/showroom/stage';
-import { createCar, updateCar } from '@/app/admin/actions';
+import { createCar, updateCar, type ProPriceInput } from '@/app/admin/actions';
 import {
   ageBracketFromDate,
   computeCustoms,
@@ -99,11 +100,17 @@ export function CarForm({
   car,
   draft,
   customs,
+  proPrice = null,
+  proEnabled = false,
 }: {
   car?: Car;
   /** Pre-filled values for a new car (e.g. from an inspection report). */
   draft?: Partial<CarInput>;
   customs: CustomsSettings;
+  /** Current pro-only price (table car_pro_prices), if any. */
+  proPrice?: { price_eur: number; price_ht: number | null } | null;
+  /** False while migration 20261217120000 (pro accounts) is not pushed. */
+  proEnabled?: boolean;
 }) {
   const initial: Partial<CarInput> | undefined = car ?? draft;
   const router = useRouter();
@@ -156,6 +163,33 @@ export function CarForm({
   const promoPercent = promoValid
     ? Math.max(1, Math.round(((promoOld - promoNew) / promoOld) * 100))
     : null;
+
+  // Pro price (garages partenaires): TTC ⇄ HT linked like the public price.
+  const [proOn, setProOn] = useState(proPrice != null);
+  const [proTtc, setProTtc] = useState(proPrice ? String(Number(proPrice.price_eur)) : '');
+  const [proHt, setProHt] = useState(
+    proPrice?.price_ht != null ? String(Number(proPrice.price_ht)) : ''
+  );
+  const proSaving = Number(priceTtc) > 0 && Number(proTtc) > 0 ? Number(priceTtc) - Number(proTtc) : null;
+
+  function onProTtcChange(value: string) {
+    setProTtc(value);
+    const n = Number(value);
+    setProHt(value !== '' && n > 0 ? String(roundEuro(n / (1 + VAT_RATE))) : '');
+  }
+
+  function onProHtChange(value: string) {
+    setProHt(value);
+    const n = Number(value);
+    if (value !== '' && n > 0) setProTtc(String(roundEuro(n * (1 + VAT_RATE))));
+  }
+
+  /** Quick pro price: public TTC − x %, rounded to the 10 €. */
+  function applyProDiscount(pct: number) {
+    const base = Number(priceTtc);
+    if (!(base > 0)) return;
+    onProTtcChange(String(Math.round((base * (1 - pct / 100)) / 10) * 10));
+  }
 
   function togglePromo(on: boolean) {
     setPromoOn(on);
@@ -368,11 +402,24 @@ export function CarForm({
       setError('Promotion : l’ancien prix doit être supérieur au prix TTC actuel (ou décochez la promotion).');
       return;
     }
+    // undefined = leave car_pro_prices untouched; null = remove the pro price.
+    let pro: ProPriceInput | undefined;
+    if (proEnabled) {
+      if (proOn) {
+        if (!(Number(proTtc) > 0)) {
+          setError('Prix pro : indiquez un prix TTC (ou décochez « Prix professionnel »).');
+          return;
+        }
+        pro = { price_eur: Number(proTtc), price_ht: Number(proHt) > 0 ? Number(proHt) : null };
+      } else if (proPrice) {
+        pro = null;
+      }
+    }
 
     startTransition(async () => {
       const res = car
-        ? await updateCar(car.id, input)
-        : await createCar(input);
+        ? await updateCar(car.id, input, pro)
+        : await createCar(input, pro);
       if (!res.ok) {
         setError(res.error ?? 'Une erreur est survenue.');
         return;
@@ -659,6 +706,95 @@ export function CarForm({
               </div>
             )}
           </div>
+          {proEnabled && (
+            <div
+              className={`rounded-xl border p-4 transition-colors sm:col-span-2 lg:col-span-3 ${
+                proOn ? 'border-sky-400/40 bg-sky-500/[0.06]' : 'border-line bg-canvas'
+              }`}
+            >
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={proOn}
+                  onChange={(e) => setProOn(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[var(--color-accent-600)]"
+                />
+                <span>
+                  <span className="flex items-center gap-2 text-sm font-semibold text-primary">
+                    <Briefcase className="h-4 w-4 text-sky-400" aria-hidden /> Prix professionnel
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted">
+                    Visible uniquement par les garages partenaires validés, connectés à leur
+                    espace pro. Jamais affiché au public.
+                  </span>
+                </span>
+              </label>
+
+              {proOn && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <label className={label} htmlFor="pro_price_eur">
+                      Prix pro TTC (€) *
+                    </label>
+                    <input
+                      id="pro_price_eur"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={proTtc}
+                      onChange={(e) => onProTtcChange(e.target.value)}
+                      className={field}
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted">Depuis le prix public :</span>
+                      {[3, 5, 8, 10].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => applyProDiscount(pct)}
+                          className="cursor-pointer rounded-full border border-sky-400/40 px-2.5 py-1 text-xs font-semibold text-sky-400 transition-colors hover:bg-sky-500 hover:text-white"
+                        >
+                          −{pct} %
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className={label} htmlFor="pro_price_ht">
+                      Prix pro HT (€)
+                    </label>
+                    <input
+                      id="pro_price_ht"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={proHt}
+                      onChange={(e) => onProHtChange(e.target.value)}
+                      className={field}
+                    />
+                    <p className="mt-1 text-xs text-muted">
+                      Appliqué seulement aux pros dont l’attestation de franchise de TVA est
+                      validée. Vide → pas de vente HT pour ce véhicule.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-line bg-surface p-3 text-sm">
+                    <p className="text-xs font-medium text-muted">Écart avec le prix public</p>
+                    {proSaving == null ? (
+                      <p className="mt-1 text-muted">—</p>
+                    ) : proSaving > 0 ? (
+                      <p className="mt-1 font-semibold text-emerald-500">
+                        −{formatPrice(proSaving, 'fr')} TTC ({Math.round((proSaving / Number(priceTtc)) * 100)} %)
+                      </p>
+                    ) : (
+                      <p className="mt-1 font-semibold text-amber-500">
+                        Le prix pro n’est pas inférieur au prix public.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <div>
             <label className={label} htmlFor="mileage_km">
               Kilométrage

@@ -59,10 +59,17 @@ export function toInternational(dial: string, national: string): string {
   return digits ? `+${dial} ${digits}` : '';
 }
 
-export function PhoneField({ required = true }: { required?: boolean }) {
+export function PhoneField({
+  required = true,
+  defaultIso,
+}: {
+  required?: boolean;
+  /** Country preselected instead of the locale's default (e.g. 'FR' for French companies). */
+  defaultIso?: string;
+}) {
   const t = useTranslations('lead');
   const locale = useLocale();
-  const [iso, setIso] = useState(DEFAULT_BY_LOCALE[locale] ?? 'FR');
+  const [iso, setIso] = useState(defaultIso ?? DEFAULT_BY_LOCALE[locale] ?? 'FR');
   const [national, setNational] = useState('');
 
   const names = useMemo(() => {

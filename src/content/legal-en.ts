@@ -47,9 +47,10 @@ const privacyEn: LegalDoc = {
         list(
           'Contact, vehicle request or search forms: name, phone number, email (optional), message (optional), site language and, where applicable, the vehicle concerned.',
           'Offer request from the customs clearance simulator: in addition to the data above, the simulation parameters (scheme, fuel, age and engine size of the vehicle, price, shipping and insurance costs, student status for the CCR scheme, estimated amount).',
+          'Trade accounts (partner garages): company name, SIRET and SIREN, EU VAT number, the manager’s first and last name, e-mail and phone, password (stored encrypted), KBIS extract, the manager’s ID document, the VAT-free purchase certificate where provided, and the public company register information linked to the SIRET (company name, activity, address, managers).',
           'Technical logs kept by the host: IP address, date and time, page requested and browser type, used solely for the security and proper operation of the site.'
         ),
-        p('The site does not require visitors to create an account and does not use any audience measurement, advertising or profiling tool. Please do not send sensitive data or copies of identity documents in your messages: we will ask you for them, if necessary, at the time of sale.'),
+        p('Private individuals do not need an account: only professionals who ask for access to trade prices create one. The site does not use any audience measurement, advertising or profiling tool. Please do not send sensitive data or copies of identity documents in your messages: we will ask you for them, if necessary, at the time of sale.'),
       ],
     },
     {
@@ -65,6 +66,9 @@ const privacyEn: LegalDoc = {
             ['Site security, prevention of spam and abuse', 'Legitimate interest (6.1.f)'],
             ['Displaying external content (map, videos)', 'Your consent (6.1.a)'],
             ['Invoicing and accounting if you become a customer', 'Legal obligation (6.1.c)'],
+            ['Creating and managing a trade account, access to trade-only prices', 'Pre-contractual measures and performance of the contract (6.1.b)'],
+            ['Checking that the company exists and the identity of its manager, fraud prevention', 'Legitimate interest (6.1.f)'],
+            ['Sales excluding VAT on presentation of a VAT-free purchase certificate', 'Legal obligation (6.1.c)'],
           ],
         },
       ],
@@ -76,8 +80,9 @@ const privacyEn: LegalDoc = {
         p(`Your data is accessible only to authorised staff of ${L.name}. It is never sold, rented or transferred to third parties for commercial purposes. We use the following technical processors, bound by a data processing agreement:`),
         list(
           `${SITE.hosting.name} (${SITE.hosting.url}) — website hosting;`,
-          `${SITE.dataHost.name} (${SITE.dataHost.url}) — database, hosted in the European Union (Ireland, eu-west-1 region).`
+          `${SITE.dataHost.name} (${SITE.dataHost.url}) — database and trade account documents, hosted in the European Union (Ireland, eu-west-1 region).`
         ),
+        p('When you sign up for a trade account, the SIRET number you enter is sent to the French administration’s Recherche d’entreprises API (recherche-entreprises.api.gouv.fr) to check that the company exists and what it does.'),
         p('If you choose to write to us on WhatsApp or via our social media accounts, the data exchanged is also processed by those platforms in accordance with their own privacy policies.'),
       ],
     },
@@ -95,6 +100,9 @@ const privacyEn: LegalDoc = {
         list(
           `Requests sent via the site: ${years} years from the date they are sent, after which they are automatically deleted.`,
           'Customer data: for the duration of the business relationship, then archived for the statutory periods (10 years for accounting records).',
+          'ID document of a trade account’s manager: deleted as soon as it has been checked, at the latest when the account is approved or declined. Only the date of the check is kept.',
+          'Trade account, KBIS extract and VAT-free purchase certificate: for as long as the account exists, then deleted when it is closed (on simple request), except documents the law requires us to keep to justify a sale excluding VAT.',
+          `Declined trade account application: deleted ${SITE.proRefusedRetentionMonths} months after it was declined.`,
           'Technical logs: 12 months maximum.',
           `Your cookie preferences: ${SITE.consentMaxAgeMonths} months.`
         ),
@@ -114,7 +122,7 @@ const privacyEn: LegalDoc = {
       id: 'securite',
       title: '8. Security',
       blocks: [
-        p('The site is served exclusively over HTTPS. Access to requests is restricted to authenticated members of our team, and the database enforces access control that prevents any visitor from reading other people’s requests.'),
+        p('The site is served exclusively over HTTPS. Access to requests is restricted to authenticated members of our team, and the database enforces access control that prevents any visitor from reading other people’s requests. Trade account documents are stored in a private space that only our team can view, through temporary links.'),
       ],
     },
     {
@@ -147,7 +155,7 @@ const termsEn: LegalDoc = {
     {
       id: 'acces',
       title: '2. Access to the site',
-      blocks: [p('The site is accessible free of charge, without registration. We endeavour to keep it available but cannot guarantee this: it may be interrupted for maintenance, updates or technical reasons, without giving rise to any right to compensation.')],
+      blocks: [p('The site is accessible free of charge, without registration (except for the trade area). We endeavour to keep it available but cannot guarantee this: it may be interrupted for maintenance, updates or technical reasons, without giving rise to any right to compensation.')],
     },
     {
       id: 'vehicules',
@@ -170,33 +178,46 @@ const termsEn: LegalDoc = {
       ],
     },
     {
+      id: 'professionnels',
+      title: '5. Trade area (partner garages)',
+      blocks: [
+        list(
+          'The trade area is reserved for companies registered in France that buy vehicles in the course of their business (garages, dealers, traders). The person who creates the account certifies that they are authorised to represent the company and that the information and documents provided are accurate and up to date.',
+          `${L.name} checks every application (official company register, KBIS extract, manager’s ID). It is free to accept or decline it, and may suspend or close an account in the event of inaccurate information, abusive use or breach of these terms.`,
+          'Trade prices are reserved for the account holder and confidential: they must not be disclosed to third parties. They are subject to availability and may change at any time; the applicable price is the one on the purchase order.',
+          'Trade prices include VAT. A sale excluding VAT is only possible if the professional has given us a valid VAT-free purchase certificate (attestation d’achat en franchise de TVA, article 275 of the French General Tax Code), checked by us before the sale. The professional must inform us without delay of any change to or withdrawal of their certificate; without a valid certificate, VAT is due.',
+          'Account credentials are personal: the account holder is responsible for keeping them confidential and for any use of their account.'
+        ),
+      ],
+    },
+    {
       id: 'utilisation',
-      title: '5. Use of forms',
+      title: '6. Use of forms',
       blocks: [p('You undertake to provide accurate information and not to submit any unlawful or abusive content or content that infringes the rights of third parties. We reserve the right not to follow up on abusive or automated requests.')],
     },
     {
       id: 'propriete',
-      title: '6. Intellectual property',
+      title: '7. Intellectual property',
       blocks: [p(`The texts, logos, trademarks, photos, videos and graphic elements of the site are the property of ${L.name} or its partners, or are used under licence. Any reproduction without written authorisation is prohibited. Media licensed under Creative Commons are credited in the [legal notice](/mentions-legales) and remain subject to their licence.`)],
     },
     {
       id: 'liens',
-      title: '7. External links',
+      title: '8. External links',
       blocks: [p('The site contains links to third-party services (WhatsApp, social media, maps). We have no control over these services and are not responsible for their content or practices.')],
     },
     {
       id: 'responsabilite',
-      title: '8. Liability',
+      title: '9. Liability',
       blocks: [p(`${L.name} cannot be held liable for indirect damage arising from the use of the site, from its temporary unavailability, or from a decision taken solely on the basis of indicative information (listing, simulation). Nothing in these terms limits the rights you have as a consumer.`)],
     },
     {
       id: 'donnees',
-      title: '9. Personal data',
+      title: '10. Personal data',
       blocks: [p('The processing of your data is described in our [privacy policy](/confidentialite) and our [cookie policy](/cookies).')],
     },
     {
       id: 'litiges',
-      title: '10. Complaints, mediation and governing law',
+      title: '11. Complaints, mediation and governing law',
       blocks: [
         p(`For any complaint, contact us ${contactEn}: we always seek an amicable solution.`),
         ...(mediator.name
@@ -211,7 +232,7 @@ const termsEn: LegalDoc = {
     },
     {
       id: 'modification',
-      title: '11. Changes to the terms',
+      title: '12. Changes to the terms',
       blocks: [p('We may amend these terms at any time. The applicable version is the one online at the time of your visit.')],
     },
   ],

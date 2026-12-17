@@ -75,9 +75,10 @@ const privacyFr: LegalDoc = {
         list(
           'Formulaires de contact, de demande de véhicule ou de recherche : nom, numéro de téléphone, e-mail (facultatif), message (facultatif), langue du site et, le cas échéant, le véhicule concerné.',
           'Demande d’offre depuis le simulateur de dédouanement : en plus des données ci-dessus, les paramètres de la simulation (régime, carburant, âge et cylindrée du véhicule, prix, frais de transport et d’assurance, statut étudiant pour le régime CCR, montant estimé).',
+          'Comptes professionnels (garages partenaires) : raison sociale, SIRET et SIREN, numéro de TVA intracommunautaire, nom, prénom, e-mail et téléphone du gérant, mot de passe (conservé sous forme chiffrée), extrait KBIS, pièce d’identité du gérant, attestation d’achat en franchise de TVA le cas échéant, ainsi que les informations publiques du registre des entreprises liées au SIRET (raison sociale, activité, adresse, dirigeants).',
           'Journaux techniques de l’hébergeur : adresse IP, date et heure, page demandée et type de navigateur, utilisés uniquement pour la sécurité et le bon fonctionnement du site.'
         ),
-        p('Le site ne demande la création d’aucun compte visiteur et n’utilise aucun outil de mesure d’audience, de publicité ou de profilage. Merci de ne pas transmettre dans vos messages de données sensibles ni de copies de pièces d’identité : nous vous les demanderons, si nécessaire, au moment de la vente.'),
+        p('Les particuliers n’ont besoin d’aucun compte : seuls les professionnels qui demandent l’accès aux prix réservés aux professionnels en créent un. Le site n’utilise aucun outil de mesure d’audience, de publicité ou de profilage. Merci de ne pas transmettre dans vos messages de données sensibles ni de copies de pièces d’identité : nous vous les demanderons, si nécessaire, au moment de la vente.'),
       ],
     },
     {
@@ -93,6 +94,9 @@ const privacyFr: LegalDoc = {
             ['Sécurité du site, prévention du spam et des abus', 'Intérêt légitime (6.1.f)'],
             ['Affichage de contenus externes (carte, vidéos)', 'Votre consentement (6.1.a)'],
             ['Facturation et comptabilité si vous devenez client', 'Obligation légale (6.1.c)'],
+            ['Création et gestion d’un compte professionnel, accès aux prix réservés aux professionnels', 'Mesures précontractuelles et exécution du contrat (6.1.b)'],
+            ['Vérification de l’existence de la société et de l’identité de son gérant, prévention de la fraude', 'Intérêt légitime (6.1.f)'],
+            ['Vente hors taxes sur présentation d’une attestation d’achat en franchise de TVA', 'Obligation légale (6.1.c)'],
           ],
         },
       ],
@@ -104,8 +108,9 @@ const privacyFr: LegalDoc = {
         p(`Vos données sont réservées au personnel habilité de ${L.name}. Elles ne sont jamais vendues, louées ni cédées à des tiers à des fins commerciales. Nous faisons appel aux sous-traitants techniques suivants, liés par un accord de traitement des données :`),
         list(
           `${SITE.hosting.name} (${SITE.hosting.url}) — hébergement du site ;`,
-          `${SITE.dataHost.name} (${SITE.dataHost.url}) — base de données, hébergée dans l’${SITE.dataHost.location}.`
+          `${SITE.dataHost.name} (${SITE.dataHost.url}) — base de données et documents des comptes professionnels, hébergés dans l’${SITE.dataHost.location}.`
         ),
+        p('Lors d’une inscription à l’espace professionnels, le numéro SIRET saisi est envoyé à l’API Recherche d’entreprises de l’administration française (recherche-entreprises.api.gouv.fr) pour vérifier l’existence et l’activité de la société.'),
         p('Si vous choisissez de nous écrire sur WhatsApp ou via nos réseaux sociaux, les données échangées sont également traitées par ces plateformes selon leurs propres politiques de confidentialité.'),
       ],
     },
@@ -123,6 +128,9 @@ const privacyFr: LegalDoc = {
         list(
           `Demandes envoyées via le site : ${years} ans à compter de leur envoi, puis suppression automatique.`,
           'Données des clients : pendant la relation commerciale, puis archivées pendant les délais légaux (10 ans pour les pièces comptables).',
+          'Pièce d’identité du gérant d’un compte professionnel : supprimée dès sa vérification, au plus tard lors de la validation ou du refus du compte. Seule la date de la vérification est conservée.',
+          'Compte professionnel, extrait KBIS et attestation de franchise de TVA : pendant toute la durée du compte, puis supprimés à sa clôture (sur simple demande de votre part), sauf les pièces que la loi nous impose de conserver pour justifier une vente hors taxes.',
+          `Demande de compte professionnel refusée : supprimée ${SITE.proRefusedRetentionMonths} mois après le refus.`,
           'Journaux techniques : 12 mois au maximum.',
           `Votre choix concernant les cookies : ${SITE.consentMaxAgeMonths} mois.`
         ),
@@ -142,7 +150,7 @@ const privacyFr: LegalDoc = {
       id: 'securite',
       title: '8. Sécurité',
       blocks: [
-        p('Le site est servi exclusivement en HTTPS. L’accès aux demandes est réservé aux personnes authentifiées de notre équipe, et la base de données applique un contrôle d’accès qui empêche tout visiteur de lire les demandes des autres.'),
+        p('Le site est servi exclusivement en HTTPS. L’accès aux demandes est réservé aux personnes authentifiées de notre équipe, et la base de données applique un contrôle d’accès qui empêche tout visiteur de lire les demandes des autres. Les documents des comptes professionnels sont stockés dans un espace privé, consultable uniquement par notre équipe au moyen de liens temporaires.'),
       ],
     },
     {
@@ -172,7 +180,7 @@ const termsFr: LegalDoc = {
     {
       id: 'acces',
       title: '2. Accès au site',
-      blocks: [p('Le site est accessible gratuitement, sans inscription. Nous nous efforçons de le maintenir disponible, sans pouvoir le garantir : il peut être interrompu pour maintenance, mise à jour ou raison technique, sans que cela ouvre droit à indemnisation.')],
+      blocks: [p('Le site est accessible gratuitement, sans inscription (à l’exception de l’espace professionnels). Nous nous efforçons de le maintenir disponible, sans pouvoir le garantir : il peut être interrompu pour maintenance, mise à jour ou raison technique, sans que cela ouvre droit à indemnisation.')],
     },
     {
       id: 'vehicules',
@@ -195,33 +203,46 @@ const termsFr: LegalDoc = {
       ],
     },
     {
+      id: 'professionnels',
+      title: '5. Espace professionnels (garages partenaires)',
+      blocks: [
+        list(
+          'L’espace professionnels est réservé aux sociétés immatriculées en France qui achètent des véhicules dans le cadre de leur activité (garages, négociants, marchands). La personne qui crée le compte certifie être habilitée à représenter la société et que les informations et documents fournis sont exacts et à jour.',
+          `${L.name} vérifie chaque demande (registre officiel des entreprises, extrait KBIS, pièce d’identité du gérant). Elle reste libre de l’accepter ou de la refuser, et peut suspendre ou fermer un compte en cas d’information inexacte, d’usage abusif ou de non-respect des présentes conditions.`,
+          'Les prix professionnels sont réservés au titulaire du compte et confidentiels : ils ne doivent pas être communiqués à des tiers. Ils sont donnés sous réserve de disponibilité et peuvent évoluer à tout moment ; le prix applicable est celui du bon de commande.',
+          'Les prix professionnels s’entendent toutes taxes comprises (TTC). Une vente hors taxes (HT) n’est possible que si le professionnel nous a remis une attestation d’achat en franchise de TVA (article 275 du Code général des impôts) en cours de validité, vérifiée par nos soins avant la vente. Le professionnel nous informe sans délai de toute modification ou de tout retrait de son attestation ; à défaut d’attestation valable, la TVA est due.',
+          'Les identifiants du compte sont personnels : le titulaire est responsable de leur confidentialité et de toute utilisation de son compte.'
+        ),
+      ],
+    },
+    {
       id: 'utilisation',
-      title: '5. Utilisation des formulaires',
+      title: '6. Utilisation des formulaires',
       blocks: [p('Vous vous engagez à fournir des informations exactes et à ne transmettre aucun contenu illicite, injurieux ou portant atteinte aux droits de tiers. Nous nous réservons le droit de ne pas donner suite aux demandes abusives ou automatisées.')],
     },
     {
       id: 'propriete',
-      title: '6. Propriété intellectuelle',
+      title: '7. Propriété intellectuelle',
       blocks: [p(`Les textes, logos, marques, photos, vidéos et éléments graphiques du site sont la propriété de ${L.name} ou de ses partenaires, ou utilisés sous licence. Toute reproduction sans autorisation écrite est interdite. Les médias sous licence Creative Commons sont crédités dans les [mentions légales](/mentions-legales) et restent soumis à leur licence.`)],
     },
     {
       id: 'liens',
-      title: '7. Liens externes',
+      title: '8. Liens externes',
       blocks: [p('Le site contient des liens vers des services tiers (WhatsApp, réseaux sociaux, cartes). Nous n’exerçons aucun contrôle sur ces services et ne sommes pas responsables de leur contenu ni de leurs pratiques.')],
     },
     {
       id: 'responsabilite',
-      title: '8. Responsabilité',
+      title: '9. Responsabilité',
       blocks: [p(`${L.name} ne saurait être tenue responsable des dommages indirects liés à l’utilisation du site, d’une indisponibilité temporaire, ni d’une décision prise sur la seule base d’une information indicative (annonce, simulation). Rien dans ces CGU ne limite les droits dont vous disposez en tant que consommateur.`)],
     },
     {
       id: 'donnees',
-      title: '9. Données personnelles',
+      title: '10. Données personnelles',
       blocks: [p('Le traitement de vos données est décrit dans notre [politique de confidentialité](/confidentialite) et notre [politique de cookies](/cookies).')],
     },
     {
       id: 'litiges',
-      title: '10. Réclamations, médiation et droit applicable',
+      title: '11. Réclamations, médiation et droit applicable',
       blocks: [
         p(`Pour toute réclamation, contactez-nous ${contactFr} : nous cherchons toujours une solution amiable.`),
         ...(mediator.name
@@ -236,7 +257,7 @@ const termsFr: LegalDoc = {
     },
     {
       id: 'modification',
-      title: '11. Modification des CGU',
+      title: '12. Modification des CGU',
       blocks: [p('Nous pouvons modifier ces CGU à tout moment. La version applicable est celle en ligne lors de votre visite.')],
     },
   ],
@@ -353,9 +374,10 @@ const privacyAr: LegalDoc = {
         list(
           'نماذج الاتصال أو طلب سيارة أو البحث: الاسم، رقم الهاتف، البريد الإلكتروني (اختياري)، الرسالة (اختيارية)، لغة الموقع، والسيارة المعنية عند الاقتضاء.',
           'طلب عرض من محاكي الجمركة: إضافةً إلى ما سبق، معطيات المحاكاة (النظام، الوقود، عمر السيارة وسعة المحرك، السعر، مصاريف الشحن والتأمين، صفة الطالب لنظام CCR، المبلغ التقديري).',
+          'الحسابات المهنية (الكراجات الشريكة): الاسم التجاري، رقما SIRET وSIREN، رقم الضريبة الأوروبي، اسم المسيّر ولقبه وبريده الإلكتروني وهاتفه، كلمة المرور (محفوظة بشكل مشفّر)، مستخرج KBIS، وثيقة هوية المسيّر، شهادة الشراء المعفى من الرسم على القيمة المضافة عند الاقتضاء، إضافةً إلى المعلومات العامة في سجل الشركات المرتبطة برقم SIRET (الاسم التجاري، النشاط، العنوان، المسيّرون).',
           'السجلات التقنية لدى مزوّد الاستضافة: عنوان IP، التاريخ والوقت، الصفحة المطلوبة ونوع المتصفح، وتُستخدم فقط لأمن الموقع وحسن سيره.'
         ),
-        p('لا يتطلب الموقع إنشاء أي حساب للزوار، ولا يستخدم أي أداة لقياس الجمهور أو الإعلان أو التنميط. نرجو عدم إرسال بيانات حساسة أو نسخ من وثائق الهوية في رسائلكم: سنطلبها عند الحاجة وقت البيع.'),
+        p('لا يحتاج الأفراد إلى أي حساب: وحدهم المهنيون الذين يطلبون الوصول إلى الأسعار المخصصة للمهنيين ينشئون حساباً. لا يستخدم أي أداة لقياس الجمهور أو الإعلان أو التنميط. نرجو عدم إرسال بيانات حساسة أو نسخ من وثائق الهوية في رسائلكم: سنطلبها عند الحاجة وقت البيع.'),
       ],
     },
     {
@@ -371,6 +393,9 @@ const privacyAr: LegalDoc = {
             ['أمن الموقع ومكافحة الرسائل المزعجة والتجاوزات', 'المصلحة المشروعة (6.1.f)'],
             ['عرض المحتويات الخارجية (الخريطة، الفيديوهات)', 'موافقتكم (6.1.a)'],
             ['الفوترة والمحاسبة إذا أصبحتم عملاء', 'التزام قانوني (6.1.c)'],
+            ['إنشاء حساب مهني وإدارته، والوصول إلى الأسعار المخصصة للمهنيين', 'إجراءات سابقة للتعاقد وتنفيذ العقد (6.1.b)'],
+            ['التحقق من وجود الشركة وهوية مسيّرها، ومكافحة الاحتيال', 'المصلحة المشروعة (6.1.f)'],
+            ['البيع دون احتساب الضريبة بتقديم شهادة الشراء المعفى من الرسم على القيمة المضافة', 'التزام قانوني (6.1.c)'],
           ],
         },
       ],
@@ -382,8 +407,9 @@ const privacyAr: LegalDoc = {
         p(`بياناتكم مخصصة للموظفين المؤهلين في ${L.name} فقط، ولا تُباع ولا تُؤجَّر ولا تُمنح لأطراف ثالثة لأغراض تجارية. نستعين بالمتعاقدين التقنيين التاليين، المرتبطين باتفاقية لمعالجة البيانات:`),
         list(
           `${SITE.hosting.name} (${SITE.hosting.url}) — استضافة الموقع؛`,
-          `${SITE.dataHost.name} (${SITE.dataHost.url}) — قاعدة البيانات، المستضافة داخل الاتحاد الأوروبي (إيرلندا).`
+          `${SITE.dataHost.name} (${SITE.dataHost.url}) — قاعدة البيانات ووثائق الحسابات المهنية، المستضافة داخل الاتحاد الأوروبي (إيرلندا).`
         ),
+        p('عند التسجيل في الفضاء المهني، يُرسَل رقم SIRET المُدخل إلى واجهة Recherche d’entreprises التابعة للإدارة الفرنسية (recherche-entreprises.api.gouv.fr) للتحقق من وجود الشركة ونشاطها.'),
         p('إذا اخترتم مراسلتنا عبر واتساب أو شبكاتنا الاجتماعية، فإن هذه المنصات تعالج أيضاً البيانات المتبادلة وفق سياسات الخصوصية الخاصة بها.'),
       ],
     },
@@ -399,6 +425,9 @@ const privacyAr: LegalDoc = {
         list(
           `الطلبات المرسلة عبر الموقع: ${years} سنوات من تاريخ إرسالها، ثم تُحذف تلقائياً.`,
           'بيانات العملاء: طوال مدة العلاقة التجارية، ثم تُؤرشف خلال المدد القانونية (10 سنوات للوثائق المحاسبية).',
+          'وثيقة هوية مسيّر الحساب المهني: تُحذف فور التحقق منها، وعلى أبعد تقدير عند قبول الحساب أو رفضه. لا يُحتفظ إلا بتاريخ التحقق.',
+          'الحساب المهني ومستخرج KBIS وشهادة الإعفاء: طوال مدة الحساب، ثم تُحذف عند إغلاقه (بمجرد طلبكم)، باستثناء الوثائق التي يُلزمنا القانون بحفظها لتبرير البيع دون احتساب الضريبة.',
+          `طلب الحساب المهني المرفوض: يُحذف بعد ${SITE.proRefusedRetentionMonths} أشهر من الرفض.`,
           'السجلات التقنية: 12 شهراً كحد أقصى.',
           `اختياركم بشأن ملفات تعريف الارتباط: ${SITE.consentMaxAgeMonths} أشهر.`
         ),
@@ -417,7 +446,7 @@ const privacyAr: LegalDoc = {
     {
       id: 'securite',
       title: '8. الأمان',
-      blocks: [p('يُقدَّم الموقع حصرياً عبر HTTPS. الاطلاع على الطلبات مقتصر على أعضاء فريقنا بعد تسجيل الدخول، وتطبّق قاعدة البيانات مراقبة للوصول تمنع أي زائر من قراءة طلبات الآخرين.')],
+      blocks: [p('يُقدَّم الموقع حصرياً عبر HTTPS. الاطلاع على الطلبات مقتصر على أعضاء فريقنا بعد تسجيل الدخول، وتطبّق قاعدة البيانات مراقبة للوصول تمنع أي زائر من قراءة طلبات الآخرين. تُخزَّن وثائق الحسابات المهنية في فضاء خاص لا يطّلع عليه إلا فريقنا عبر روابط مؤقتة.')],
     },
     {
       id: 'cookies',
@@ -448,7 +477,7 @@ const termsAr: LegalDoc = {
     {
       id: 'acces',
       title: '2. الدخول إلى الموقع',
-      blocks: [p('الدخول إلى الموقع مجاني ولا يتطلب التسجيل. نسعى إلى إبقائه متاحاً دون أن نضمن ذلك: قد يتوقف للصيانة أو التحديث أو لأسباب تقنية، دون أن يترتب على ذلك أي تعويض.')],
+      blocks: [p('الدخول إلى الموقع مجاني ولا يتطلب التسجيل (باستثناء الفضاء المهني). نسعى إلى إبقائه متاحاً دون أن نضمن ذلك: قد يتوقف للصيانة أو التحديث أو لأسباب تقنية، دون أن يترتب على ذلك أي تعويض.')],
     },
     {
       id: 'vehicules',
@@ -471,33 +500,46 @@ const termsAr: LegalDoc = {
       ],
     },
     {
+      id: 'professionnels',
+      title: '5. الفضاء المهني (الكراجات الشريكة)',
+      blocks: [
+        list(
+          'الفضاء المهني مخصص للشركات المسجلة في فرنسا التي تشتري السيارات في إطار نشاطها (كراجات، تجار، وسطاء). يشهد منشئ الحساب بأنه مخوّل لتمثيل الشركة وبأن المعلومات والوثائق المقدمة صحيحة ومحيّنة.',
+          `تتحقق ${L.name} من كل طلب (السجل الرسمي للشركات، مستخرج KBIS، هوية المسيّر)، ولها حرية قبوله أو رفضه، كما يمكنها تعليق حساب أو إغلاقه في حال معلومات غير صحيحة أو استعمال تعسفي أو عدم احترام هذه الشروط.`,
+          'الأسعار المهنية مخصصة لصاحب الحساب وسرية، ولا يجوز إبلاغها للغير. تُقدَّم في حدود التوفر وقد تتغير في أي وقت؛ والسعر المعتمد هو المذكور في سند الطلب.',
+          'الأسعار المهنية شاملة الرسوم (TTC). لا يمكن البيع دون احتساب الضريبة (HT) إلا إذا سلّمنا المهني شهادة شراء معفى من الرسم على القيمة المضافة (المادة 275 من القانون العام للضرائب الفرنسي) سارية المفعول، نتحقق منها قبل البيع. يُعلمنا المهني دون تأخير بأي تعديل أو سحب لشهادته؛ وفي غياب شهادة صالحة تكون الضريبة مستحقة.',
+          'بيانات الدخول إلى الحساب شخصية: صاحب الحساب مسؤول عن سريتها وعن أي استعمال لحسابه.'
+        ),
+      ],
+    },
+    {
       id: 'utilisation',
-      title: '5. استخدام النماذج',
+      title: '6. استخدام النماذج',
       blocks: [p('تلتزمون بتقديم معلومات صحيحة وعدم إرسال أي محتوى غير قانوني أو مسيء أو ماسّ بحقوق الغير. نحتفظ بحق عدم الرد على الطلبات التعسفية أو الآلية.')],
     },
     {
       id: 'propriete',
-      title: '6. الملكية الفكرية',
+      title: '7. الملكية الفكرية',
       blocks: [p(`النصوص والشعارات والعلامات والصور والفيديوهات والعناصر الرسومية في الموقع مملوكة لـ${L.name} أو لشركائها، أو مستخدمة بموجب ترخيص. يُمنع أي نسخ دون إذن كتابي. الوسائط المرخصة بموجب Creative Commons مذكورة في [الإشعارات القانونية](/mentions-legales) وتبقى خاضعة لترخيصها.`)],
     },
     {
       id: 'liens',
-      title: '7. الروابط الخارجية',
+      title: '8. الروابط الخارجية',
       blocks: [p('يحتوي الموقع على روابط لخدمات خارجية (واتساب، الشبكات الاجتماعية، الخرائط). لا نتحكم في هذه الخدمات ولسنا مسؤولين عن محتواها أو ممارساتها.')],
     },
     {
       id: 'responsabilite',
-      title: '8. المسؤولية',
+      title: '9. المسؤولية',
       blocks: [p(`لا تتحمل ${L.name} مسؤولية الأضرار غير المباشرة المرتبطة باستخدام الموقع أو بتوقفه المؤقت، ولا عن قرار اتُّخذ بناءً على معلومة إرشادية فقط (إعلان، محاكاة). لا يحدّ أي بند من هذه الشروط من حقوقكم بصفتكم مستهلكين.`)],
     },
     {
       id: 'donnees',
-      title: '9. البيانات الشخصية',
+      title: '10. البيانات الشخصية',
       blocks: [p('تُوصف معالجة بياناتكم في [سياسة الخصوصية](/confidentialite) و[سياسة ملفات تعريف الارتباط](/cookies).')],
     },
     {
       id: 'litiges',
-      title: '10. الشكاوى والوساطة والقانون المطبق',
+      title: '11. الشكاوى والوساطة والقانون المطبق',
       blocks: [
         p(`لأي شكوى، تواصلوا معنا ${contactAr}: نسعى دائماً إلى حل ودي.`),
         ...(mediator.name
@@ -512,7 +554,7 @@ const termsAr: LegalDoc = {
     },
     {
       id: 'modification',
-      title: '11. تعديل الشروط',
+      title: '12. تعديل الشروط',
       blocks: [p('يمكننا تعديل هذه الشروط في أي وقت. النسخة السارية هي المنشورة على الموقع وقت زيارتكم.')],
     },
   ],

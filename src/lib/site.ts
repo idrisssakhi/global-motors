@@ -16,7 +16,7 @@ export const SITE = {
   phone: '+33 6 03 04 26 48',
   phoneHref: 'tel:+33603042648',
   whatsapp: '33603042648', // digits only, international format, no "+"
-  email: 'skh.global.motors@gmail.com',
+  email: 'contact@skh-global-motors.fr',
 
   /** Registered office (domiciliation) — legal notices only, no vehicles on site. */
   address: {
@@ -73,6 +73,8 @@ export const SITE = {
 
   /** How long visitor requests are kept (months) — must match the purge job in supabase/migrations. */
   leadRetentionMonths: 36,
+  /** Refused professional-account applications are deleted this long after the refusal (privacy policy). */
+  proRefusedRetentionMonths: 6,
   /** Cookie consent is asked again after this many months (CNIL recommendation: 6). */
   consentMaxAgeMonths: 6,
   /**
@@ -81,7 +83,7 @@ export const SITE = {
    * in place, so CNIL does not require a site-wide banner.
    */
   cookieBannerOnFirstVisit: false,
-  policiesUpdatedAt: '2026-09-28',
+  policiesUpdatedAt: '2026-12-17',
 
   social: {
     instagram: '',

@@ -30,6 +30,7 @@ export function Footer() {
     { href: '/simulateur-dedouanement', label: t('footer.serviceCustoms') },
     { href: '/contact', label: t('footer.serviceSearch') },
     { href: '/voitures', label: t('footer.serviceExport') },
+    { href: '/pro', label: t('footer.pro') },
   ];
 
   return (

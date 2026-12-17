@@ -2,6 +2,29 @@
 -- Admin-only: no anon access at all. The Page token is stored encrypted by the
 -- app (AES-256-GCM keyed from META_APP_SECRET), never in clear text.
 
+-- Admin role (also defined in 20261217120000_pro_accounts, idempotent): this
+-- file may be pushed after that one, so it must not grant every signed-in
+-- user (professional accounts included) access to the social settings.
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+insert into public.admins (user_id)
+select id from auth.users
+where not exists (select 1 from public.admins)
+on conflict (user_id) do nothing;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.admins where user_id = (select auth.uid()));
+$$;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
+
 create table if not exists public.social_settings (
   id smallint primary key default 1 check (id = 1),
   -- Global switch: publish every new car automatically.
@@ -30,9 +53,9 @@ alter table public.social_settings enable row level security;
 drop policy if exists "social_settings_auth_read" on public.social_settings;
 drop policy if exists "social_settings_auth_update" on public.social_settings;
 create policy "social_settings_auth_read" on public.social_settings
-  for select to authenticated using (true);
+  for select to authenticated using (public.is_admin());
 create policy "social_settings_auth_update" on public.social_settings
-  for update to authenticated using (true) with check (true);
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- One row per publish attempt and network.
 create table if not exists public.social_posts (
@@ -55,8 +78,8 @@ drop policy if exists "social_posts_auth_read" on public.social_posts;
 drop policy if exists "social_posts_auth_insert" on public.social_posts;
 drop policy if exists "social_posts_auth_delete" on public.social_posts;
 create policy "social_posts_auth_read" on public.social_posts
-  for select to authenticated using (true);
+  for select to authenticated using (public.is_admin());
 create policy "social_posts_auth_insert" on public.social_posts
-  for insert to authenticated with check (true);
+  for insert to authenticated with check (public.is_admin());
 create policy "social_posts_auth_delete" on public.social_posts
-  for delete to authenticated using (true);
+  for delete to authenticated using (public.is_admin());

@@ -21,7 +21,7 @@ export default async function EditCarPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data }, { data: customsRow }, { count: newLeads }] =
+  const [{ data }, { data: customsRow }, { count: newLeads }, pro] =
     await Promise.all([
       supabase.from('cars').select('*').eq('id', id).maybeSingle(),
       supabase.from('customs_settings').select('*').eq('id', 1).maybeSingle(),
@@ -29,9 +29,21 @@ export default async function EditCarPage({
         .from('leads')
         .select('id', { count: 'exact', head: true })
         .eq('status', 'nouveau'),
+      // Errors (table missing until migration 20261217120000) hide the pro block.
+      supabase
+        .from('car_pro_prices')
+        .select('price_eur, price_ht')
+        .eq('car_id', id)
+        .maybeSingle(),
     ]);
 
   if (!data) notFound();
+  const proPrice = pro.data
+    ? {
+        price_eur: Number(pro.data.price_eur),
+        price_ht: pro.data.price_ht == null ? null : Number(pro.data.price_ht),
+      }
+    : null;
   const car = data as Car;
   const customs = customsRow ? normalizeCustoms(customsRow) : DEFAULT_CUSTOMS;
 
@@ -55,7 +67,7 @@ export default async function EditCarPage({
             <PublishCarButton carId={car.id} />
           </div>
         </div>
-        <CarForm car={car} customs={customs} />
+        <CarForm car={car} customs={customs} proPrice={proPrice} proEnabled={!pro.error} />
       </main>
     </div>
   );

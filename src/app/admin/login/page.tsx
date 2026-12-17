@@ -1,16 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/Logo';
+
+const FORBIDDEN = 'Ce compte n’a pas accès à l’administration. Les professionnels se connectent depuis l’espace pro du site.';
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  // Redirected here by the proxy while signed in with a non-admin account.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('forbidden')) {
+      setError(FORBIDDEN);
+      void createClient().auth.signOut();
+    }
+  }, []);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -26,6 +36,14 @@ export default function AdminLoginPage() {
 
     if (error) {
       setError(error.message);
+      setLoading(false);
+      return;
+    }
+    // Professional accounts can sign in too, but not here.
+    const { data: admin, error: roleError } = await supabase.rpc('is_admin');
+    if (!roleError && admin !== true) {
+      await supabase.auth.signOut();
+      setError(FORBIDDEN);
       setLoading(false);
       return;
     }

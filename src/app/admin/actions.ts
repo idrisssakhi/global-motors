@@ -1,10 +1,9 @@
 'use server';
 
 import { revalidatePath, updateTag } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 
-import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/server/admin-auth';
 import { CARS_TAG, CUSTOMS_TAG } from '@/lib/cars';
 import { DEFAULT_CUSTOMS, type CustomsSettings } from '@/lib/customs';
 import { buildSlug } from '@/lib/format';
@@ -13,19 +12,6 @@ import { loadSocialSettings, publishCar, type NetworkOutcome } from '@/lib/serve
 
 export type ActionResult = { ok: boolean; error?: string };
 
-/**
- * Returns an authenticated Supabase client, or redirects to login.
- * Writes go through the admin's own session — RLS already restricts
- * insert/update/delete to authenticated users, so no service-role key needed.
- */
-async function getAdminClient() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect('/admin/login');
-  return supabase;
-}
 
 function revalidateCars() {
   updateTag(CARS_TAG); // drop the cached inventory query (lib/cars.ts)
@@ -40,7 +26,31 @@ function revalidateLeads() {
 
 // ── Cars ─────────────────────────────────────────────────────────────
 
-export async function createCar(input: CarInput): Promise<ActionResult> {
+/** Pro-only price of a car (table car_pro_prices). null = no pro price. */
+export type ProPriceInput = { price_eur: number; price_ht: number | null } | null;
+
+async function saveProPrice(
+  supabase: Awaited<ReturnType<typeof getAdminClient>>,
+  carId: string,
+  pro: ProPriceInput
+): Promise<string | null> {
+  if (pro === null) {
+    const { error } = await supabase.from('car_pro_prices').delete().eq('car_id', carId);
+    return error?.message ?? null;
+  }
+  if (!(pro.price_eur > 0) || (pro.price_ht != null && !(pro.price_ht > 0))) {
+    return 'Prix pro invalide.';
+  }
+  const { error } = await supabase
+    .from('car_pro_prices')
+    .upsert({ car_id: carId, price_eur: pro.price_eur, price_ht: pro.price_ht });
+  return error?.message ?? null;
+}
+
+export async function createCar(
+  input: CarInput,
+  pro?: ProPriceInput
+): Promise<ActionResult> {
   const supabase = await getAdminClient();
 
   const slug = buildSlug(
@@ -59,6 +69,13 @@ export async function createCar(input: CarInput): Promise<ActionResult> {
 
   revalidateCars();
 
+  if (pro !== undefined && created) {
+    const proError = await saveProPrice(supabase, created.id as string, pro);
+    if (proError) {
+      return { ok: false, error: `Véhicule créé, mais le prix pro n’a pas été enregistré : ${proError}` };
+    }
+  }
+
   // Global "publish new cars" switch: post after the response so saving
   // stays instant (Meta takes a few seconds per photo).
   const social = await loadSocialSettings(supabase);
@@ -72,7 +89,8 @@ export async function createCar(input: CarInput): Promise<ActionResult> {
 
 export async function updateCar(
   id: string,
-  input: CarInput
+  input: CarInput,
+  pro?: ProPriceInput
 ): Promise<ActionResult> {
   const supabase = await getAdminClient();
 
@@ -83,6 +101,11 @@ export async function updateCar(
   if (error) return { ok: false, error: error.message };
 
   revalidateCars();
+
+  if (pro !== undefined) {
+    const proError = await saveProPrice(supabase, id, pro);
+    if (proError) return { ok: false, error: `Prix pro : ${proError}` };
+  }
   return { ok: true };
 }
 

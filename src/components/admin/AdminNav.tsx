@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Car, Inbox, Calculator, ExternalLink, Share2 } from 'lucide-react';
+import { Car, Inbox, Calculator, ExternalLink, Share2, Briefcase } from 'lucide-react';
 
 import { Logo } from '@/components/Logo';
 import { SignOutButton } from '@/components/admin/SignOutButton';
@@ -10,6 +10,7 @@ import { SignOutButton } from '@/components/admin/SignOutButton';
 const TABS = [
   { href: '/admin', label: 'Véhicules', icon: Car },
   { href: '/admin/leads', label: 'Demandes', icon: Inbox },
+  { href: '/admin/pros', label: 'Pros', icon: Briefcase },
   { href: '/admin/customs', label: 'Dédouanement', icon: Calculator },
   { href: '/admin/social', label: 'Réseaux sociaux', icon: Share2 },
 ] as const;
@@ -22,7 +23,14 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminNav({ newLeads = 0 }: { newLeads?: number }) {
+export function AdminNav({
+  newLeads = 0,
+  pendingPros = 0,
+}: {
+  newLeads?: number;
+  /** Professional accounts waiting for review (shown on the Pros tab). */
+  pendingPros?: number;
+}) {
   const pathname = usePathname() ?? '/admin';
 
   return (
@@ -65,6 +73,14 @@ export function AdminNav({ newLeads = 0 }: { newLeads?: number }) {
                 >
                   <Icon className="h-4 w-4" aria-hidden />
                   {label}
+                  {href === '/admin/pros' && pendingPros > 0 && (
+                    <span
+                      className="rounded-full bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
+                      aria-label={`${pendingPros} compte(s) pro à vérifier`}
+                    >
+                      {pendingPros}
+                    </span>
+                  )}
                   {href === '/admin/leads' && newLeads > 0 && (
                     <span
                       className="rounded-full bg-accent-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"

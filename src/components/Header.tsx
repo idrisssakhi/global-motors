@@ -17,6 +17,7 @@ const links = [
   { href: '/blog', key: 'blog' },
   { href: '/a-propos', key: 'about' },
   { href: '/contact', key: 'contact' },
+  { href: '/pro', key: 'pro' },
 ] as const;
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';

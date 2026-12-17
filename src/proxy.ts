@@ -10,7 +10,7 @@ const SUPABASE_CONFIGURED = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
-/** Refresh the Supabase auth cookie and gate /admin behind a session. */
+/** Refresh the Supabase auth cookie and gate /admin behind an admin session. */
 async function handleAdmin(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === '/admin/login';
 
@@ -48,17 +48,58 @@ async function handleAdmin(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isLoginPage) {
+  // Professional accounts are signed-in users too: only members of
+  // public.admins get in. PGRST202 = is_admin() missing, i.e. migration
+  // 20261217120000 not pushed yet — the database then still treats every
+  // signed-in user as admin, and no pro account can exist.
+  let admin = false;
+  if (user) {
+    const { data, error } = await supabase.rpc('is_admin');
+    admin = error ? error.code === 'PGRST202' : data === true;
+  }
+
+  if (!admin && !isLoginPage) {
     const url = request.nextUrl.clone();
     url.pathname = '/admin/login';
+    url.search = user ? '?forbidden=1' : '';
     return NextResponse.redirect(url);
   }
-  if (user && isLoginPage) {
+  if (admin && isLoginPage) {
     const url = request.nextUrl.clone();
     url.pathname = '/admin';
+    url.search = '';
     return NextResponse.redirect(url);
   }
 
+  return response;
+}
+
+/** "/pro/…", "/en/pro/…", "/ar/pro/…" */
+const PRO_PATH = /^\/(?:(?:ar|en)\/)?pro(?:\/|$)/;
+
+/**
+ * Pro pages read the session from cookies. Server Components can't write
+ * cookies, so the refreshed auth token is written here.
+ */
+async function refreshSession(request: NextRequest, response: NextResponse) {
+  if (!SUPABASE_CONFIGURED) return response;
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    }
+  );
+  await supabase.auth.getUser();
   return response;
 }
 
@@ -66,7 +107,11 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/admin')) {
     return handleAdmin(request);
   }
-  return intlMiddleware(request);
+  const response = intlMiddleware(request);
+  if (PRO_PATH.test(request.nextUrl.pathname) && !response.headers.has('location')) {
+    return refreshSession(request, response);
+  }
+  return response;
 }
 
 export const config = {

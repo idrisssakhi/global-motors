@@ -47,6 +47,7 @@ import { FadeIn } from '@/components/FadeIn';
 import { ConsentEmbed } from '@/components/ConsentEmbed';
 import { JsonLd } from '@/components/JsonLd';
 import { MobileCarBar } from '@/components/MobileCarBar';
+import { ProPriceBox } from '@/components/pro/ProPriceBox';
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -303,6 +304,8 @@ export default async function CarDetailPage({
                   </span>
                 </div>
               </div>
+
+              {!sold && <ProPriceBox carId={car.id} publicPrice={car.price_eur} />}
 
               {estimates.length > 0 && (
                 <div className="mt-5 rounded-2xl border border-accent/20 bg-accent/[0.06] p-4">
