@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, FileText } from 'lucide-react';
 
 import { Link } from '@/i18n/navigation';
 import { formatPrice } from '@/lib/format';
@@ -10,7 +10,13 @@ import type { Locale } from '@/i18n/routing';
 
 type ProPriceState =
   | { status: 'unknown' }
-  | { status: 'approuve'; ht: boolean; price: { ttc: number; ht: number | null } | null }
+  | {
+      status: 'approuve';
+      ht: boolean;
+      price: { ttc: number; ht: number | null } | null;
+      /** A "Rapport d'expertise" exists for this car. */
+      expertise?: boolean;
+    }
   | { status: 'en_attente' | 'refuse' | 'suspendu' | 'anonymous' | 'no_account' };
 
 /** Supabase keeps the session in "sb-<project>-auth-token" cookies (readable by JS). */
@@ -86,6 +92,16 @@ export function ProPriceBox({ carId, publicPrice }: { carId: string; publicPrice
           </dl>
         ) : (
           <p className="mt-2 text-sm text-muted">{t('onRequest')}</p>
+        )}
+        {state.expertise && (
+          <a
+            href={`/api/pro/expertise?car=${carId}`}
+            target="_blank"
+            rel="noopener"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-sky-400/40 px-4 py-2 text-sm font-medium text-sky-200 transition-colors hover:bg-sky-500/15"
+          >
+            <FileText className="h-4 w-4" aria-hidden /> {t('expertiseReport')}
+          </a>
         )}
       </div>
     );

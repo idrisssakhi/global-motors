@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
-import { extensionFor, uploadCarImage } from '@/lib/car-images';
+import { extensionFor, shrinkImage, uploadCarImage } from '@/lib/car-images';
+import type { Expertise } from '@/lib/expertise';
 import { formatNumber } from '@/lib/format';
 import {
   fetchOriginalPhoto,
@@ -26,6 +27,8 @@ type PhotoWithUrl = ReportPhoto & { url: string };
 type Review = Omit<InspectionReport, 'photos'> & { photos: PhotoWithUrl[] };
 type Imported = {
   title: string;
+  /** Photos copied for the expertise report. */
+  expertisePhotos: number;
   photoCount: number;
   /** Photos downloaded from their original link (the rest came from the PDF). */
   originals: number;
@@ -41,6 +44,24 @@ const FUEL_LABELS: Record<string, string> = {
   electrique: 'Électrique',
   gpl: 'GPL',
 };
+
+// Expertise copies: big enough to print, small enough for Supabase Free.
+const EXPERTISE_PHOTO_EDGE = 1280;
+const UPLOAD_CONCURRENCY = 4;
+
+/** Run `task` over `items` with a few in flight at once, keeping order. */
+async function pool<T, R>(items: T[], task: (item: T, i: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await task(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(UPLOAD_CONCURRENCY, items.length) }, worker));
+  return out;
+}
 
 function revokeAll(photos: PhotoWithUrl[]) {
   photos.forEach((p) => URL.revokeObjectURL(p.url));
@@ -69,12 +90,20 @@ function DamageList({ damages }: { damages: ReportDamage[] }) {
 /**
  * "Importer un rapport d'inspection" — reads the PDF, lets the admin pick
  * which photos go on the listing, uploads them, then pre-fills the car form.
+ * Every section, damage and photo of the report is also kept as an
+ * Expertise, re-printed later as our own branded "Rapport d'expertise".
+ *
+ * mode "expertise" (existing car): no listing photos, no pre-fill — only
+ * the expertise is built and handed to onImport.
  */
 export function InspectionImport({
   onImport,
+  mode = 'prefill',
 }: {
-  onImport: (draft: Partial<CarInput>) => void;
+  onImport: (draft: Partial<CarInput>, expertise: Expertise) => void | Promise<void>;
+  mode?: 'prefill' | 'expertise';
 }) {
+  const prefill = mode === 'prefill';
   const [review, setReview] = useState<Review | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
@@ -137,29 +166,74 @@ export function InspectionImport({
 
   async function confirm() {
     if (!review) return;
-    const chosen = review.photos.filter((p) => selected.has(p.id));
     const supabase = createClient();
-    const images: string[] = [];
+    const uploaded: string[] = [];
+    const listing = new Map<string, string>(); // photo id → listing path
+    const copies: (string | null)[] = [];
     let originals = 0;
+    let done = 0;
+    const total = review.photos.length;
     setError(null);
+    setBusy(`Téléchargement et téléversement des photos — 0/${total}…`);
     try {
-      for (const [i, photo] of chosen.entries()) {
-        setBusy(`Téléchargement et téléversement des photos — ${i + 1}/${chosen.length}…`);
-        const { blob, original } = await fetchOriginalPhoto(photo);
-        if (original) originals++;
-        images.push(await uploadCarImage(supabase, blob, extensionFor(blob)));
-      }
+      // Every photo of the report goes into the expertise; the selected
+      // ones also go, full size, on the listing.
+      copies.push(
+        ...(await pool(review.photos, async (photo) => {
+          const { blob, original } = await fetchOriginalPhoto(photo);
+          if (original) originals++;
+          if (prefill && selected.has(photo.id)) {
+            const path = await uploadCarImage(supabase, blob, extensionFor(blob));
+            uploaded.push(path);
+            listing.set(photo.id, path);
+          }
+          const small = await shrinkImage(blob, EXPERTISE_PHOTO_EDGE);
+          const copy = await uploadCarImage(supabase, small, extensionFor(small), 'expertise');
+          uploaded.push(copy);
+          setBusy(`Téléchargement et téléversement des photos — ${++done}/${total}…`);
+          return copy;
+        }))
+      );
     } catch (e) {
       // Don't leave half an import in the bucket.
-      if (images.length) await supabase.storage.from('car-images').remove(images);
+      if (uploaded.length) await supabase.storage.from('car-images').remove(uploaded);
       setError(e instanceof Error ? e.message : 'Échec du téléversement.');
       setBusy(null);
       return;
     }
 
-    onImport({ ...review.car, images });
+    const images = review.photos.flatMap((p) => listing.get(p.id) ?? []);
+    const car = review.car;
+    const expertise: Expertise = {
+      version: 1,
+      source: review.source,
+      importedAt: new Date().toISOString(),
+      vehicle: [car.make, car.model].filter(Boolean).join(' '),
+      plate: car.immatriculation ?? null,
+      vin: review.vin,
+      reportNumber: review.reportNumber,
+      inspectedAt: review.inspectedAt,
+      mileageKm: car.mileage_km ?? null,
+      firstRegistration: car.first_registration ?? null,
+      sections: review.sections,
+      damages: review.damages,
+      photos: review.photos.flatMap((p, i) =>
+        copies[i] ? [{ path: copies[i]!, caption: p.caption, damage: p.section === 'damage' ? p.damage : null }] : []
+      ),
+    };
+
+    try {
+      setBusy('Enregistrement de l’expertise…');
+      await onImport({ ...car, images }, expertise);
+    } catch (e) {
+      if (uploaded.length) await supabase.storage.from('car-images').remove(uploaded);
+      setError(e instanceof Error ? e.message : 'Enregistrement impossible.');
+      setBusy(null);
+      return;
+    }
     setImported({
-      title: [review.car.make, review.car.model].filter(Boolean).join(' '),
+      title: expertise.vehicle,
+      expertisePhotos: expertise.photos.length,
       photoCount: images.length,
       originals,
       vin: review.vin,
@@ -194,11 +268,14 @@ export function InspectionImport({
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-primary">
             <FileText className="h-5 w-5 text-accent" aria-hidden />
-            Importer un rapport d’inspection
+            {prefill ? 'Importer un rapport d’inspection' : 'Importer le PDF d’expertise'}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            PDF Macadam, Openlane ou DEKRA : les caractéristiques, l’équipement et les photos
-            pré-remplissent la fiche. Le prix reste à saisir.
+            {prefill
+              ? 'PDF Macadam, Openlane ou DEKRA : les caractéristiques, l’équipement et les photos pré-remplissent la fiche. Le prix reste à saisir. '
+              : 'PDF Macadam, Openlane ou DEKRA. '}
+            Tout le rapport (sections, équipements, pneus, dommages et toutes les photos) est conservé
+            pour générer notre rapport d’expertise aux couleurs SKH.
           </p>
         </div>
         {(review || imported) && !busy && (
@@ -253,13 +330,20 @@ export function InspectionImport({
         <div className="mt-5 rounded-xl border border-accent/25 bg-accent-50 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Check className="h-4 w-4 text-accent" aria-hidden />
-            {imported.title} importé · {imported.photoCount} photo(s) ajoutée(s).
-            Vérifiez la fiche ci-dessous et renseignez le prix.
+            {prefill ? (
+              <>
+                {imported.title} importé · {imported.photoCount} photo(s) ajoutée(s) à l’annonce.
+                Vérifiez la fiche ci-dessous et renseignez le prix.
+              </>
+            ) : (
+              <>Expertise de {imported.title} enregistrée.</>
+            )}
           </p>
           <p className="mt-1 text-xs text-muted">
-            {imported.originals}/{imported.photoCount} photo(s) téléchargée(s)
-            depuis le lien d’origine
-            {imported.originals < imported.photoCount && ', les autres extraites du PDF'}
+            Expertise conservée : {imported.expertisePhotos} photo(s), dont{' '}
+            {imported.originals} téléchargée(s) depuis le lien d’origine
+            {imported.originals < imported.expertisePhotos && ' (les autres extraites du PDF)'}
+            {prefill && ' — elle sera enregistrée avec le véhicule'}
             {' · '}
             {imported.reportNumber && <>Rapport n° {imported.reportNumber} · </>}
             {imported.vin && <>VIN {imported.vin}</>}
@@ -267,7 +351,7 @@ export function InspectionImport({
           {imported.damages.length > 0 && (
             <details className="mt-3">
               <summary className="cursor-pointer text-sm font-medium text-primary">
-                Dommages relevés ({imported.damages.length}) — non publiés
+                Dommages relevés ({imported.damages.length}) — non publiés sur l’annonce
               </summary>
               <div className="mt-3">
                 <DamageList damages={imported.damages} />
@@ -305,10 +389,10 @@ export function InspectionImport({
                   <h3 className="text-sm font-semibold text-primary">
                     {group === 'commercial' ? 'Photos commerciales' : 'Photos des dommages'}{' '}
                     <span className="font-normal text-muted">
-                      — {count}/{list.length} sélectionnée(s)
+                      — {prefill ? `${count}/${list.length} sélectionnée(s) pour l’annonce` : list.length}
                     </span>
                   </h3>
-                  <div className="flex gap-2 text-xs">
+                  <div className={prefill ? 'flex gap-2 text-xs' : 'hidden'}>
                     <button
                       type="button"
                       onClick={() => setGroup(group, true)}
@@ -327,15 +411,19 @@ export function InspectionImport({
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                   {list.map((photo) => {
-                    const on = selected.has(photo.id);
+                    const on = prefill && selected.has(photo.id);
                     return (
                       <button
                         key={photo.id}
                         type="button"
-                        onClick={() => toggle(photo.id)}
-                        aria-pressed={on}
-                        className={`group cursor-pointer overflow-hidden rounded-xl border text-left transition ${
-                          on ? 'border-accent ring-2 ring-accent' : 'border-line opacity-60 hover:opacity-100'
+                        onClick={() => prefill && toggle(photo.id)}
+                        aria-pressed={prefill ? on : undefined}
+                        className={`group overflow-hidden rounded-xl border text-left transition ${
+                          !prefill
+                            ? 'cursor-default border-line'
+                            : on
+                              ? 'cursor-pointer border-accent ring-2 ring-accent'
+                              : 'cursor-pointer border-line opacity-60 hover:opacity-100'
                         }`}
                       >
                         <span className="relative block aspect-[4/3] bg-primary-50">
@@ -365,7 +453,7 @@ export function InspectionImport({
           {review.damages.length > 0 && (
             <details>
               <summary className="cursor-pointer text-sm font-semibold text-primary">
-                Dommages relevés ({review.damages.length}) — pour information, non publiés
+                Dommages relevés ({review.damages.length}) — dans l’expertise, non publiés sur l’annonce
               </summary>
               <div className="mt-3">
                 <DamageList damages={review.damages} />
@@ -379,7 +467,9 @@ export function InspectionImport({
             className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-accent-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-700"
           >
             <ImagePlus className="h-5 w-5" aria-hidden />
-            Pré-remplir la fiche ({selected.size} photo{selected.size > 1 ? 's' : ''})
+            {prefill
+              ? `Pré-remplir la fiche (${selected.size} photo${selected.size > 1 ? 's' : ''})`
+              : `Enregistrer l’expertise (${review.photos.length} photos)`}
           </button>
         </div>
       )}

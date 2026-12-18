@@ -43,13 +43,31 @@ export async function compressImage(file: File): Promise<{ blob: Blob; ext: stri
   }
 }
 
+/** Downscale a photo blob (expertise copies), falling back to the original. */
+export async function shrinkImage(blob: Blob, maxEdge: number): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const out = await encodeCanvas(canvas);
+    return out && out.size < blob.size ? out : blob;
+  } catch {
+    return blob;
+  }
+}
+
 /** Upload one photo to the "car-images" bucket and return its storage path. */
 export async function uploadCarImage(
   supabase: BrowserSupabase,
   blob: Blob,
-  ext: string
+  ext: string,
+  folder?: string
 ): Promise<string> {
-  const path = `${crypto.randomUUID()}.${ext}`;
+  const path = `${folder ? `${folder}/` : ''}${crypto.randomUUID()}.${ext}`;
   // Paths are unique and never overwritten → cache for a year.
   const { error } = await supabase.storage.from('car-images').upload(path, blob, {
     cacheControl: '31536000',

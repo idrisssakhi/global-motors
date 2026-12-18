@@ -16,12 +16,15 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
 
 import { encodeCanvas } from '@/lib/car-images';
+import type { ExpertiseBlock, ExpertiseSection } from '@/lib/expertise';
 import type { CarInput, FuelType } from '@/lib/types';
 
 export interface ReportPhoto {
   id: string;
   section: 'commercial' | 'damage';
   caption: string;
+  /** Index in `damages` of the damage a damage photo shows. */
+  damage: number | null;
   /** Pre-selected for the public listing (exterior 3/4 views, interior…). */
   suggested: boolean;
   /** Copy embedded in the PDF — used for previews and as upload fallback. */
@@ -36,12 +39,16 @@ export interface ReportDamage {
 }
 
 export interface InspectionReport {
+  /** Layout the report was read with (internal). */
+  source: string;
   reportNumber: string | null;
   inspectedAt: string | null;
   vin: string | null;
   car: Partial<CarInput>;
   photos: ReportPhoto[];
   damages: ReportDamage[];
+  /** Everything else the report says, section by section. */
+  sections: ExpertiseSection[];
 }
 
 type Item = { str: string; x: number; y: number; w: number };
@@ -58,6 +65,8 @@ type PhotoSpec = {
   section: ReportPhoto['section'];
   caption: string;
   suggested: boolean;
+  /** Index in `damages`, for damage photos. */
+  damage?: number | null;
   /** Drop the image unless it links to an original (skips "no photo" icons). */
   requireLink?: boolean;
 };
@@ -65,7 +74,10 @@ type PhotoSpec = {
 interface LayoutParser {
   /** Called for every page in order; returns the photos to extract from it. */
   page(page: PageData): PhotoSpec[];
-  finish(fileName: string): Omit<InspectionReport, 'photos'>;
+  finish(fileName: string): Omit<InspectionReport, 'photos' | 'source' | 'sections'>;
+  /** Full report content collected while reading the pages. */
+  sheet: SheetBuilder;
+  source: string;
 }
 
 // Smaller drawings are logos/icons, not photos.
@@ -124,6 +136,247 @@ function collectFields(row: Item[], columns: number[], fields: Map<string, strin
     const key = norm(label.str);
     if (!fields.has(key)) fields.set(key, rowText(value));
   }
+}
+
+// ── Full report content (sections) ──────────────────────────────────
+// Besides the car fields, every layout records everything it reads into a
+// SheetBuilder, so the whole report can be re-printed under our brand.
+
+/** A field column: labels start at `from`, wrapped values at `valueFrom`. */
+type FieldColumn = { from: number; valueFrom: number };
+type ReadOptions = {
+  columns: FieldColumn[];
+  /** A row with at least this many items is a table header. */
+  tableMin: number;
+  /** Lines closer than this are one wrapped line (default WRAP_GAP). */
+  wrapGap?: number;
+};
+
+// Wrapped lines sit ~10pt apart, separate rows ~17pt.
+const WRAP_GAP = 13;
+const TABLE_ROW_GAP = 25;
+
+type FieldRow = { label: string; value: string };
+
+const joinWrapped = (a: string, b: string, wrapped: boolean) =>
+  !a ? b : !b ? a : wrapped ? (a.endsWith('-') ? a + b : `${a} ${b}`) : `${a}\n${b}`;
+
+/** All caps, no digits ("PNEUS MONTÉS") — but not a VIN or a plate. */
+const isHeadingText = (s: string) =>
+  s === s.toUpperCase() && !/\d/.test(s) && (s.match(/\p{Lu}/gu)?.length ?? 0) >= 4;
+
+/**
+ * Multi-line table headers ("Profondeur" / "profil") are separate rows a few
+ * points above and below the header row: fold them into it.
+ */
+function mergeHeaderFragments(rows: Item[][], tableMin: number): Item[][] {
+  const out = rows.map((r) => [...r]);
+  const dropped = new Set<number>();
+  rows.forEach((row, i) => {
+    if (row.length < tableMin) return;
+    for (const j of [i - 1, i + 1]) {
+      const n = rows[j];
+      if (!n || dropped.has(j) || n.length >= tableMin) continue;
+      if (Math.abs(n[0].y - row[0].y) <= 7 && n.every((it) => it.x > row[0].x + 20)) {
+        out[i].push(...n);
+        dropped.add(j);
+      }
+    }
+  });
+  return out.filter((_, i) => !dropped.has(i)).map((r) => r.sort((a, b) => a.x - b.x));
+}
+
+class SheetBuilder {
+  readonly sections: ExpertiseSection[] = [];
+  private current: ExpertiseSection | null = null;
+  private lastY = Infinity;
+  private table: { cols: number[]; rows: string[][] } | null = null;
+  private lastFields: (FieldRow | null)[] = [];
+
+  /** Switch to a section, reusing it when the report repeats its title. */
+  section(title: string) {
+    const clean = title.replace(/^»\s*/, '').replace(/\s+/g, ' ').trim() || 'Informations';
+    if (this.current?.title === clean) return;
+    this.current = this.sections.find((s) => s.title === clean) ?? null;
+    if (!this.current) {
+      this.current = { title: clean, blocks: [] };
+      this.sections.push(this.current);
+    }
+    this.table = null;
+    this.lastFields = [];
+  }
+
+  /** Vertical gaps don't carry over a page break. */
+  newPage() {
+    this.lastY = Infinity;
+  }
+
+  private get blocks(): ExpertiseBlock[] {
+    if (!this.current) this.section('Informations');
+    return this.current!.blocks;
+  }
+
+  private lastBlock<T extends ExpertiseBlock['type']>(type: T) {
+    const last = this.blocks.at(-1);
+    return last?.type === type ? (last as Extract<ExpertiseBlock, { type: T }>) : null;
+  }
+
+  field(label: string, value: string, column = 0): FieldRow {
+    const row = { label: label.trim(), value: value.trim() };
+    const block = this.lastBlock('fields') ?? { type: 'fields' as const, rows: [] };
+    if (!this.lastBlock('fields')) this.blocks.push(block);
+    block.rows.push(row);
+    this.lastFields[column] = row;
+    return row;
+  }
+
+  list(items: string[]) {
+    const clean = items.map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!clean.length) return;
+    const block = this.lastBlock('list');
+    if (block) block.items.push(...clean);
+    else this.blocks.push({ type: 'list', items: clean });
+  }
+
+  text(text: string, wrapped = false) {
+    const block = this.lastBlock('text');
+    if (block && wrapped) block.text = joinWrapped(block.text, text, true);
+    else this.blocks.push({ type: 'text', text });
+  }
+
+  heading(text: string, wrapped = false) {
+    const block = this.lastBlock('heading');
+    if (block && wrapped) block.text += ` ${text}`;
+    else this.blocks.push({ type: 'heading', text });
+    this.lastFields = [];
+  }
+
+  /** Feed the rows of one section (on one page), top to bottom. */
+  rows(rows: Item[][], opts: ReadOptions) {
+    for (const row of mergeHeaderFragments(rows, opts.tableMin)) this.row(row, opts);
+  }
+
+  row(row: Item[], opts: ReadOptions) {
+    if (!row.length) return;
+    const top = Math.max(...row.map((it) => it.y));
+    const gap = this.lastY - top;
+    this.lastY = Math.min(...row.map((it) => it.y));
+    const wrapped = gap < (opts.wrapGap ?? WRAP_GAP);
+    const text = rowText(row);
+
+    if (this.table) {
+      const { cols } = this.table;
+      if (
+        row.length >= 2 &&
+        gap < TABLE_ROW_GAP &&
+        Math.abs(row[0].x - cols[0]) < 8 &&
+        !/:\s*$/.test(row[0].str)
+      ) {
+        this.table.rows.push(this.cells(row, cols));
+        return;
+      }
+      this.table = null;
+    }
+
+    // Header cells are words: a row of numbers is data, not a header.
+    if (row.length >= opts.tableMin && !row.some((it) => /^\d/.test(it.str))) {
+      const cols: number[] = [];
+      for (const it of row) if (!cols.some((c) => Math.abs(c - it.x) < 4)) cols.push(it.x);
+      cols.sort((a, b) => a - b);
+      const block = { type: 'table' as const, head: this.cells(row, cols), rows: [] as string[][] };
+      this.blocks.push(block);
+      this.table = { cols, rows: block.rows };
+      this.lastFields = [];
+      return;
+    }
+
+    if (row.length === 1 && isHeadingText(text)) {
+      this.heading(text, wrapped);
+      return;
+    }
+
+    // "label  value" pairs, one per column.
+    const buckets = new Map<number, Item[]>();
+    for (const it of row) {
+      const col = Math.max(0, opts.columns.findLastIndex((c) => it.x >= c.from - 1));
+      buckets.set(col, [...(buckets.get(col) ?? []), it]);
+    }
+    let labelOnly: FieldRow | null = null; // a label of this row still waiting for its value
+    for (const [col, items] of [...buckets].sort((a, b) => a[0] - b[0])) {
+      const last = this.lastFields[col] ?? null;
+      if (items[0].x >= opts.columns[col].valueFrom) {
+        // A lone value far right belongs to the label on its left…
+        if (labelOnly && col > 0) {
+          labelOnly.value = rowText(items);
+          labelOnly = null;
+          continue;
+        }
+        // …otherwise the previous value continues on this line.
+        if (last) last.value = joinWrapped(last.value, rowText(items), wrapped);
+        else this.text(rowText(items), wrapped);
+        continue;
+      }
+      const [label, ...value] = items;
+      const valueText = rowText(value);
+      if (!valueText) {
+        if (last && wrapped && last.label === label.str) continue; // repeated label
+        if (last && wrapped && !/:\s*$/.test(last.label)) {
+          last.label = joinWrapped(last.label, label.str, true); // wrapped label
+          continue;
+        }
+        if (!/:\s*$/.test(label.str) && label.str.length > 45) {
+          this.text(label.str, wrapped && !!this.lastBlock('text'));
+          this.lastFields[col] = null;
+          continue;
+        }
+      } else if (last && wrapped && last.value && !/:\s*$/.test(last.label)) {
+        // Label and value both wrapped onto this line.
+        last.label = joinWrapped(last.label, label.str, true);
+        last.value = joinWrapped(last.value, valueText, true);
+        continue;
+      }
+      const added = this.field(label.str, valueText, col);
+      labelOnly = valueText ? null : added;
+    }
+  }
+
+  private cells(row: Item[], cols: number[]): string[] {
+    const cells: Item[][] = cols.map(() => []);
+    for (const it of row) {
+      const i = Math.max(0, cols.findLastIndex((c) => it.x >= c - 3));
+      cells[i].push(it);
+    }
+    return cells.map((c) =>
+      c
+        .sort((a, b) => b.y - a.y || a.x - b.x)
+        .map((it) => it.str)
+        .join(' ')
+    );
+  }
+
+  /** Two-column list (equipment): wrapped lines are merged per column. */
+  columnList(items: Item[], splitX: number) {
+    const entries: string[] = [];
+    for (const column of [items.filter((it) => it.x < splitX), items.filter((it) => it.x >= splitX)]) {
+      let prev: Item | null = null;
+      for (const it of [...column].sort((a, b) => b.y - a.y || a.x - b.x)) {
+        if (prev && Math.abs(prev.y - it.y) <= 2) entries[entries.length - 1] += ` ${it.str}`;
+        else if (prev && prev.y - it.y < WRAP_GAP) entries[entries.length - 1] = joinWrapped(entries[entries.length - 1], it.str, true);
+        else entries.push(it.str);
+        prev = it;
+      }
+    }
+    this.list(entries);
+  }
+}
+
+/** Items printed right under a photo (its caption) — not report text. */
+function captionFilter(images: Placement[]) {
+  return (it: Item) =>
+    !images.some(
+      (img) =>
+        it.y < img.y && it.y > img.y - 30 && it.x + it.w / 2 > img.x && it.x + it.w / 2 < img.x + img.w
+    );
 }
 
 type PdfImage = {
@@ -338,11 +591,9 @@ function withDescription(
 const yearOf = (iso: string | null) => (iso ? Number(iso.slice(0, 4)) : undefined);
 
 /** Caption of the nearest heading at or above the photo's bottom edge. */
-function headingFor(image: Placement, headings: { y: number; text: string }[]) {
+function headingFor<H extends { y: number }>(image: Placement, headings: H[]): H | null {
   const candidates = headings.filter((h) => h.y >= image.y);
-  return candidates.length
-    ? candidates.reduce((a, b) => (b.y < a.y ? b : a)).text
-    : null;
+  return candidates.length ? candidates.reduce((a, b) => (b.y < a.y ? b : a)) : null;
 }
 
 // ── Macadam "Rapport d'inspection du véhicule" ───────────────────────
@@ -361,8 +612,14 @@ function macadamInspection(): LayoutParser {
   let section = '';
   let damageGroup = '';
   let damageCaption = '';
+  let damageIndex: number | null = null;
+  const sheet = new SheetBuilder();
+  const titles = new Map<string, string>();
+  const readOpts: ReadOptions = { columns: [{ from: 0, valueFrom: 150 }], tableMin: 3 };
 
   return {
+    sheet,
+    source: 'macadam-inspection',
     page({ items: all, images }) {
       const items = all.filter(
         (it) => it.y > INSPECTION_BODY_BOTTOM && it.y < INSPECTION_BODY_TOP
@@ -371,7 +628,11 @@ function macadamInspection(): LayoutParser {
       // "» Section" banners, and the section in effect at a given height.
       const banners = items
         .filter((it) => it.str.startsWith('»'))
-        .map((it) => ({ y: it.y, name: norm(it.str.replace(/^»\s*/, '')) }));
+        .map((it) => {
+          const title = it.str.replace(/^»\s*/, '').trim();
+          titles.set(norm(title), title);
+          return { y: it.y, name: norm(title) };
+        });
       const pageStartSection = section;
       const sectionAt = (y: number) => {
         const above = banners.filter((b) => b.y > y);
@@ -382,9 +643,27 @@ function macadamInspection(): LayoutParser {
       const isCommercial = (s: string) => s.includes('photos commerciales');
       const isDamage = (s: string) => s.includes('photos des dommages');
 
+      // Full content: consecutive rows of one section, fed as a chunk.
+      sheet.newPage();
+      const notCaption = captionFilter(images);
+      const chunks: { name: string; rows: Item[][] }[] = [];
+      for (const row of toRows(items.filter(notCaption))) {
+        if (row[0].str.startsWith('»')) continue;
+        const name = sectionAt(row[0].y + 1);
+        if (chunks.at(-1)?.name !== name) chunks.push({ name, rows: [] });
+        chunks.at(-1)!.rows.push(row);
+      }
+      for (const { name, rows } of chunks) {
+        if (isCommercial(name) || isDamage(name)) continue; // photos, kept apart
+        sheet.section(titles.get(name) ?? (name || "Vue d'ensemble"));
+        if (name.includes('equipement')) sheet.columnList(rows.flat(), 300);
+        else sheet.rows(rows, readOpts);
+      }
+
       // Text: label/value rows, equipment list, damage headings.
       const pageStartDamageCaption = damageCaption;
-      const damageHeadings: Item[] = [];
+      const pageStartDamageIndex = damageIndex;
+      const damageHeadings: { item: Item; text: string; index: number }[] = [];
       for (const row of toRows(items)) {
         const rowSection = sectionAt(row[0].y + 1);
         const text = rowText(row);
@@ -392,7 +671,8 @@ function macadamInspection(): LayoutParser {
         if (isDamage(rowSection)) {
           if (DAMAGE_HEADING.test(text)) {
             damages.push({ group: damageGroup, label: text.replace(DAMAGE_HEADING, '') });
-            damageHeadings.push(row[0]);
+            damageIndex = damages.length - 1;
+            damageHeadings.push({ item: row[0], text, index: damageIndex });
             damageCaption = text;
           } else if (norm(row[0].str) === 'commentaire' && row.length > 1 && damages.length) {
             const last = damages[damages.length - 1];
@@ -418,6 +698,7 @@ function macadamInspection(): LayoutParser {
         if (!commercial && !isDamage(photoSection)) continue; // e.g. cover duplicates
 
         let caption: string;
+        let damage: number | null = null;
         if (commercial) {
           // Caption sits just below the photo, possibly on two lines.
           caption = items
@@ -427,14 +708,17 @@ function macadamInspection(): LayoutParser {
             .join(' ');
         } else {
           // Damage photos belong to the nearest numbered heading above them.
-          const above = damageHeadings.filter((it) => it.y > y + h);
-          caption = above.length ? rowText(toRows(above).at(-1)!) : pageStartDamageCaption;
+          const above = damageHeadings.filter((d) => d.item.y > y + h);
+          const nearest = above.length ? above.reduce((a, b) => (b.item.y < a.item.y ? b : a)) : null;
+          caption = nearest?.text ?? pageStartDamageCaption;
+          damage = nearest ? nearest.index : pageStartDamageIndex;
         }
         photos.push({
           image,
           section: commercial ? 'commercial' : 'damage',
           caption: caption || 'Photo',
           suggested: commercial && SUGGESTED_CAPTION.test(caption),
+          damage,
         });
       }
 
@@ -501,28 +785,46 @@ function macadamAppraisal(): LayoutParser {
   let title = '';
   let equipmentText = '';
   let damageCaption = '';
+  let damageIndex: number | null = null;
+  const sheet = new SheetBuilder();
+  const readOpts: ReadOptions = {
+    columns: [
+      { from: 0, valueFrom: 180 },
+      { from: 310, valueFrom: 440 },
+    ],
+    tableMin: 6,
+    wrapGap: 1, // rows are only ~4pt apart across the two columns: never wrap
+  };
 
   return {
+    sheet,
+    source: 'macadam-appraisal',
     page({ num, items, images }) {
       const pageStartCaption = damageCaption;
-      const headings: { y: number; text: string }[] = [];
+      const pageStartIndex = damageIndex;
+      const headings: { y: number; text: string; index: number }[] = [];
       let section = '';
       let titleY = Infinity;
+      sheet.newPage();
+      if (num === 1) sheet.section('Véhicule');
 
       for (const row of toRows(items, 3)) {
         const text = rowText(row);
         if (row[0].x > 150 && APPRAISAL_DAMAGE.test(text)) {
           damages.push({ group: '', label: text });
-          headings.push({ y: row[0].y, text });
+          damageIndex = damages.length - 1;
+          headings.push({ y: row[0].y, text, index: damageIndex });
           damageCaption = text;
         } else if (num === 1 && !title && /:\s*\S+$/.test(text) && row[0].x < 92) {
           title = text; // "Opel Grandland-X-2017: GS221WT"
           titleY = row[0].y;
         } else if (num === 1 && row.length === 1 && row[0].x < 92) {
           section = norm(text); // "Options", "Pneu", "Matériel de secours"
+          sheet.section(text);
         } else if (num === 1) {
           if (section === 'options') equipmentText += ` ${text}`;
           collectFields(row, APPRAISAL_COLUMNS, fields);
+          if (row[0].y < titleY) sheet.row(row, readOpts);
         }
       }
 
@@ -534,10 +836,10 @@ function macadamAppraisal(): LayoutParser {
         }
         // Damage photos sit below their bar, possibly on the next page.
         const above = headings.filter((h) => h.y > image.y + image.h);
-        const caption = above.length
-          ? above.reduce((a, b) => (b.y < a.y ? b : a)).text
-          : pageStartCaption;
-        if (caption) photos.push({ image, section: 'damage', caption, suggested: false });
+        const nearest = above.length ? above.reduce((a, b) => (b.y < a.y ? b : a)) : null;
+        const caption = nearest?.text ?? pageStartCaption;
+        const damage = nearest ? nearest.index : pageStartIndex;
+        if (caption) photos.push({ image, section: 'damage', caption, suggested: false, damage });
       }
       return photos;
     },
@@ -608,16 +910,30 @@ function macadamEvaluation({ plainDamageHeadings = false } = {}): LayoutParser {
   let damageCaption = '';
   let equipmentText = '';
   let commercialCount = 0;
+  let damageIndex: number | null = null;
+  const sheet = new SheetBuilder();
+  const readOpts: ReadOptions = {
+    columns: [
+      { from: 0, valueFrom: 200 },
+      { from: 298, valueFrom: 440 },
+    ],
+    tableMin: 5,
+  };
 
   return {
-    page({ items: all, images }) {
+    sheet,
+    source: plainDamageHeadings ? 'macadam-portal' : 'macadam-evaluation',
+    page({ num, items: all, images }) {
       const items = all.filter((it) => it.y > EVALUATION_FOOTER && it.y < EVALUATION_HEADER);
       const pageStartSection = section;
       const pageStartCaption = damageCaption;
-      const headings: { y: number; text: string }[] = [];
+      const pageStartIndex = damageIndex;
+      const headings: { y: number; text: string; index: number }[] = [];
       const sectionStarts: { y: number; name: string }[] = [];
+      sheet.newPage();
+      if (num === 1) sheet.section('Synthèse');
 
-      const rows = toRows(items);
+      const rows = mergeHeaderFragments(toRows(items), readOpts.tableMin);
       for (const [i, row] of rows.entries()) {
         const text = rowText(row);
         const key = norm(text);
@@ -629,13 +945,15 @@ function macadamEvaluation({ plainDamageHeadings = false } = {}): LayoutParser {
         if (row.length === 1 && row[0].x < 40 && (text === text.toUpperCase() || key === 'photos commerciales')) {
           section = key;
           sectionStarts.push({ y: row[0].y, name: key });
+          if (key !== 'dommages' && key !== 'photos commerciales') sheet.section(text);
         } else if (section === 'dommages') {
           if (row.length === 1 && row[0].x < 40) {
             damageGroup = text; // "Intérieur", "Extérieur"…
           } else if (plainHeading || EVALUATION_DAMAGE.test(text)) {
             damageCaption = text.replace(EVALUATION_DAMAGE, '');
             damages.push({ group: damageGroup, label: damageCaption });
-            headings.push({ y: row[0].y, text: damageCaption });
+            damageIndex = damages.length - 1;
+            headings.push({ y: row[0].y, text: damageCaption, index: damageIndex });
           } else if (damages.length && row.length > 1) {
             const last = damages[damages.length - 1];
             const value = rowText(row.slice(1));
@@ -645,6 +963,7 @@ function macadamEvaluation({ plainDamageHeadings = false } = {}): LayoutParser {
         } else if (section !== 'photos commerciales') {
           if (section === 'options') equipmentText += ` ${text}`;
           collectFields(row, EVALUATION_COLUMNS, fields);
+          sheet.row(row, readOpts);
         }
       }
 
@@ -666,8 +985,10 @@ function macadamEvaluation({ plainDamageHeadings = false } = {}): LayoutParser {
             suggested: commercialCount <= UNCAPTIONED_SUGGESTED,
           });
         } else if (imageSection === 'dommages') {
-          const caption = headingFor(image, headings) ?? pageStartCaption;
-          if (caption) photos.push({ image, section: 'damage', caption, suggested: false });
+          const heading = headingFor(image, headings);
+          const caption = heading?.text ?? pageStartCaption;
+          const damage = heading ? heading.index : pageStartIndex;
+          if (caption) photos.push({ image, section: 'damage', caption, suggested: false, damage });
         }
         // Cover photo (page 1) duplicates the first commercial one.
       }
@@ -733,15 +1054,22 @@ function openlane(): LayoutParser {
   let damageGroup = '';
   let equipmentText = '';
   let galleryCount = 0;
+  const sheet = new SheetBuilder();
+  const readOpts: ReadOptions = { columns: [{ from: 0, valueFrom: OPENLANE_VALUES_X }], tableMin: 99 };
 
   return {
+    sheet,
+    source: 'openlane',
     page({ num, items, images }) {
       let galleryY = Infinity;
+      sheet.newPage();
+      if (num === 1) sheet.section('Caractéristiques');
       for (const row of toRows(items)) {
         const text = rowText(row);
         const key = norm(text);
         if (key === 'toutes les options' || key === 'vos notes' || key === 'dommages a la voiture') {
           section = key;
+          if (key !== 'dommages a la voiture') sheet.section(text);
         } else if (key === 'galerie photo') {
           section = key;
           galleryY = row[0].y;
@@ -749,6 +1077,9 @@ function openlane(): LayoutParser {
           title = text;
         } else if (section === 'toutes les options') {
           equipmentText += ` ${text}`;
+          sheet.list(row.map((it) => it.str));
+        } else if (section === 'vos notes') {
+          sheet.text(text);
         } else if (section === 'dommages a la voiture') {
           // The car diagram's numbers sit on the left; the list on the right.
           const list = row.filter((it) => it.x >= OPENLANE_VALUES_X);
@@ -759,6 +1090,7 @@ function openlane(): LayoutParser {
           const immat = text.match(/^Immatriculation\s*:\s*(\S+)/i);
           if (immat) plate = immat[1];
           else collectFields(row, [0], fields);
+          sheet.row(row, readOpts);
         }
       }
 
@@ -891,13 +1223,22 @@ function dekra(): LayoutParser {
   let equipmentText = '';
   let otherText = '';
   let galleryCount = 0;
+  const sheet = new SheetBuilder();
+  const readOpts: ReadOptions = {
+    columns: DEKRA_COLUMNS.map((from) => ({ from, valueFrom: from + 70 })),
+    tableMin: 4,
+  };
 
   return {
+    sheet,
+    source: 'dekra',
     page({ items: all, images }) {
       const items = all.filter((it) => it.y > DEKRA_FOOTER && it.y < DEKRA_HEADER);
       const pageStartSection = section;
       const sectionStarts: { y: number; name: string }[] = [];
       const damageItems: Item[] = [];
+      const notCaption = captionFilter(images);
+      sheet.newPage();
 
       for (const row of toRows(items)) {
         const text = rowText(row);
@@ -905,14 +1246,20 @@ function dekra(): LayoutParser {
         if (row.length === 1 && row[0].x < 45 && DEKRA_SECTIONS.has(key)) {
           section = key;
           sectionStarts.push({ y: row[0].y, name: key });
+          if (key !== 'dommages') sheet.section(text);
         } else if (section === 'dommages') {
           damageItems.push(...row);
-        } else if (section === 'details vehicule' || section === "details d'evaluation") {
-          collectFields(row, DEKRA_COLUMNS, fields);
         } else if (section === 'options / equipements') {
           equipmentText += ` ${text}`;
-        } else if (section === 'autres informations techniques') {
-          otherText += ` ${text}`;
+          sheet.list(row.map((it) => it.str));
+        } else {
+          if (section === 'details vehicule' || section === "details d'evaluation") {
+            collectFields(row, DEKRA_COLUMNS, fields);
+          } else if (section === 'autres informations techniques') {
+            otherText += ` ${text}`;
+          }
+          const kept = row.filter(notCaption);
+          if (section && kept.length) sheet.row(kept, readOpts);
         }
       }
 
@@ -922,6 +1269,7 @@ function dekra(): LayoutParser {
         ...dekraCards(damageItems.filter((it) => it.x < mid)),
         ...dekraCards(damageItems.filter((it) => it.x >= mid)),
       ].sort((a, b) => b.y - a.y || a.x - b.x);
+      const firstCard = damages.length;
       damages.push(...cards.map(dekraDamage));
 
       const sectionAt = (y: number) => {
@@ -956,6 +1304,7 @@ function dekra(): LayoutParser {
             section: 'damage',
             caption: dekraDamage(card).label,
             suggested: false,
+            damage: firstCard + cards.indexOf(card),
             requireLink: true, // cards without photo show a "no photo" icon
           });
         }
@@ -1128,7 +1477,7 @@ export async function parseInspectionReport(
         links.find(({ rect: [x1, y1, x2, y2] }) => cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2)
           ?.url ?? null;
 
-      for (const { image, requireLink, ...spec } of specs) {
+      for (const { image, requireLink, damage = null, ...spec } of specs) {
         const sourceUrl = linkAt(image.x + image.w / 2, image.y + image.h / 2);
         if (requireLink && !sourceUrl) continue;
         // The large cover photo and its thumbnail link to the same original.
@@ -1140,7 +1489,7 @@ export async function parseInspectionReport(
         if (!blob) continue;
 
         if (sourceUrl) seenUrls.add(sourceUrl);
-        photos.push({ id: image.id, ...spec, blob, sourceUrl });
+        photos.push({ id: image.id, ...spec, damage, blob, sourceUrl });
       }
 
       page.cleanup();
@@ -1151,5 +1500,32 @@ export async function parseInspectionReport(
   }
 
   if (!parser) throw new Error('Ce PDF est vide.');
-  return { ...parser.finish(file.name), photos };
+  return {
+    ...parser.finish(file.name),
+    source: parser.source,
+    sections: pruneSections(parser.sheet.sections),
+    photos,
+  };
+}
+
+/** Drop empty fields ("Puissance:" with no value), then empty blocks and sections. */
+function pruneSections(sections: ExpertiseSection[]): ExpertiseSection[] {
+  return sections
+    .map((s) => ({
+      title: s.title,
+      blocks: s.blocks
+        .map((b): ExpertiseBlock => {
+          if (b.type !== 'fields') return b;
+          return {
+            type: 'fields',
+            rows: b.rows
+              .map((r) => ({ label: r.label.replace(/\s*:\s*$/, ''), value: r.value }))
+              .filter((r) => r.value && r.value !== '-' && r.label),
+          };
+        })
+        .filter((b) =>
+          b.type === 'fields' ? b.rows.length > 0 : b.type === 'list' ? b.items.length > 0 : b.type === 'table' ? b.rows.length > 0 : !!b.text.trim()
+        ),
+    }))
+    .filter((s) => s.blocks.some((b) => b.type !== 'heading'));
 }

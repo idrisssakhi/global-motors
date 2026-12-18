@@ -52,3 +52,17 @@ export async function getVisibleProPrices(carIds?: string[]): Promise<Map<string
     ])
   );
 }
+
+/**
+ * Whether the car has a "Rapport d'expertise" the signed-in user may open
+ * (RLS: admins and approved pros). False while migration 20261218120000
+ * is not pushed.
+ */
+export async function hasVisibleExpertise(carId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from('car_expertises')
+    .select('car_id', { count: 'exact', head: true })
+    .eq('car_id', carId);
+  return !error && (count ?? 0) > 0;
+}

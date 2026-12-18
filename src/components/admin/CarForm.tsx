@@ -21,6 +21,7 @@ import { carImageUrl } from '@/lib/image';
 import { compressImage, extensionFor, uploadCarImage } from '@/lib/car-images';
 import type { StageProgress } from '@/lib/showroom/stage';
 import { createCar, updateCar, type ProPriceInput } from '@/app/admin/actions';
+import type { Expertise } from '@/lib/expertise';
 import {
   ageBracketFromDate,
   computeCustoms,
@@ -99,6 +100,7 @@ function numberOrNull(fd: FormData, name: string): number | null {
 export function CarForm({
   car,
   draft,
+  expertise,
   customs,
   proPrice = null,
   proEnabled = false,
@@ -106,6 +108,8 @@ export function CarForm({
   car?: Car;
   /** Pre-filled values for a new car (e.g. from an inspection report). */
   draft?: Partial<CarInput>;
+  /** Full imported report, saved with a new car. */
+  expertise?: Expertise;
   customs: CustomsSettings;
   /** Current pro-only price (table car_pro_prices), if any. */
   proPrice?: { price_eur: number; price_ht: number | null } | null;
@@ -419,7 +423,7 @@ export function CarForm({
     startTransition(async () => {
       const res = car
         ? await updateCar(car.id, input, pro)
-        : await createCar(input, pro);
+        : await createCar(input, pro, expertise);
       if (!res.ok) {
         setError(res.error ?? 'Une erreur est survenue.');
         return;

@@ -26,7 +26,7 @@ const FONT_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'node_module
 const font = (pkg: string, file: string) => path.join(/*turbopackIgnore: true*/ FONT_DIR, pkg, 'files', file);
 
 let fontsReady = false;
-function registerFonts() {
+export function registerFonts() {
   if (fontsReady) return;
   Font.register({
     family: 'Inter',
@@ -58,7 +58,7 @@ function registerFonts() {
 
 // --------------------------------------------------------------- colours ---
 
-const C = {
+export const C = {
   ink: '#0b0c10',
   text: '#1f2430',
   muted: '#6b7280',
@@ -77,7 +77,7 @@ const C = {
  * invisible direction marks Intl inserts for Arabic and the narrow
  * no-break spaces missing from the web-font subsets.
  */
-const clean = (s: string) => s.replace(/[‎‏؜]/g, '').replace(/[  ]/g, ' ');
+export const clean = (s: string) => s.replace(/[‎‏؜]/g, '').replace(/[  ]/g, ' ');
 
 interface Photo {
   src: Buffer;
@@ -104,7 +104,7 @@ async function preparePhotos(images: string[], max: number): Promise<Photo[]> {
   return out.filter((p): p is Photo => p !== null);
 }
 
-function Logo({ width }: { width: number }) {
+export function Logo({ width }: { width: number }) {
   const { viewBox, red, dark } = LOGO.horizontal;
   const [, , vw, vh] = viewBox.split(' ').map(Number);
   return (

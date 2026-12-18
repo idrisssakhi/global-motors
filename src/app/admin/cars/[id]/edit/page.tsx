@@ -8,6 +8,8 @@ import { DEFAULT_CUSTOMS } from '@/lib/customs';
 import type { Car } from '@/lib/types';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { CarForm } from '@/components/admin/CarForm';
+import { ExpertisePanel, type ExpertiseSummary } from '@/components/admin/ExpertisePanel';
+import { isExpertise } from '@/lib/expertise';
 import { PublishCarButton } from '@/components/admin/PublishCarButton';
 import { WhatsAppShareLink } from '@/components/admin/WhatsAppShareLink';
 import { whatsappShareUrl } from '@/lib/server/meta';
@@ -21,7 +23,7 @@ export default async function EditCarPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data }, { data: customsRow }, { count: newLeads }, pro] =
+  const [{ data }, { data: customsRow }, { count: newLeads }, pro, expertiseRow] =
     await Promise.all([
       supabase.from('cars').select('*').eq('id', id).maybeSingle(),
       supabase.from('customs_settings').select('*').eq('id', 1).maybeSingle(),
@@ -35,6 +37,8 @@ export default async function EditCarPage({
         .select('price_eur, price_ht')
         .eq('car_id', id)
         .maybeSingle(),
+      // Errors (table missing until migration 20261218120000) hide the panel.
+      supabase.from('car_expertises').select('data').eq('car_id', id).maybeSingle(),
     ]);
 
   if (!data) notFound();
@@ -45,6 +49,13 @@ export default async function EditCarPage({
       }
     : null;
   const car = data as Car;
+  const expertise = isExpertise(expertiseRow.data?.data) ? expertiseRow.data.data : null;
+  const expertiseSummary: ExpertiseSummary | null = expertise && {
+    importedAt: expertise.importedAt,
+    sections: expertise.sections.length,
+    damages: expertise.damages.length,
+    photos: expertise.photos.length,
+  };
   const customs = customsRow ? normalizeCustoms(customsRow) : DEFAULT_CUSTOMS;
 
   return (
@@ -67,6 +78,7 @@ export default async function EditCarPage({
             <PublishCarButton carId={car.id} />
           </div>
         </div>
+        {!expertiseRow.error && <ExpertisePanel carId={car.id} summary={expertiseSummary} />}
         <CarForm car={car} customs={customs} proPrice={proPrice} proEnabled={!pro.error} />
       </main>
     </div>

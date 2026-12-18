@@ -8,6 +8,7 @@ import { CARS_TAG, CUSTOMS_TAG } from '@/lib/cars';
 import { DEFAULT_CUSTOMS, type CustomsSettings } from '@/lib/customs';
 import { buildSlug } from '@/lib/format';
 import { LEAD_STATUSES, type Car, type CarInput, type LeadStatus } from '@/lib/types';
+import { expertisePhotoPaths, isExpertise, type Expertise } from '@/lib/expertise';
 import { loadSocialSettings, publishCar, type NetworkOutcome } from '@/lib/server/social';
 
 export type ActionResult = { ok: boolean; error?: string };
@@ -47,9 +48,49 @@ async function saveProPrice(
   return error?.message ?? null;
 }
 
+// ── Expertise (imported inspection report) ───────────────────────────
+
+// The JSON of a 20-page report is ~30–80 KB; anything far above is not one.
+const MAX_EXPERTISE_BYTES = 2_000_000;
+
+async function storeExpertise(
+  supabase: Awaited<ReturnType<typeof getAdminClient>>,
+  carId: string,
+  expertise: unknown
+): Promise<string | null> {
+  if (!isExpertise(expertise)) return 'Expertise invalide.';
+  if (JSON.stringify(expertise).length > MAX_EXPERTISE_BYTES) return 'Expertise trop volumineuse.';
+
+  const { data: previous } = await supabase
+    .from('car_expertises')
+    .select('data')
+    .eq('car_id', carId)
+    .maybeSingle();
+  const { error } = await supabase
+    .from('car_expertises')
+    .upsert({ car_id: carId, data: expertise, updated_at: new Date().toISOString() });
+  if (error) return error.message;
+
+  // Photos of a replaced report are no longer referenced.
+  const kept = new Set(expertisePhotoPaths(expertise));
+  const stale = expertisePhotoPaths(previous?.data as Expertise | undefined).filter((p) => !kept.has(p));
+  if (stale.length) await supabase.storage.from('car-images').remove(stale);
+  return null;
+}
+
+/** Attach (or replace) the expertise of an existing car. */
+export async function saveExpertise(carId: string, expertise: Expertise): Promise<ActionResult> {
+  const supabase = await getAdminClient();
+  const error = await storeExpertise(supabase, carId, expertise);
+  if (error) return { ok: false, error };
+  revalidatePath(`/admin/cars/${carId}/edit`);
+  return { ok: true };
+}
+
 export async function createCar(
   input: CarInput,
-  pro?: ProPriceInput
+  pro?: ProPriceInput,
+  expertise?: Expertise
 ): Promise<ActionResult> {
   const supabase = await getAdminClient();
 
@@ -68,6 +109,13 @@ export async function createCar(
   if (error) return { ok: false, error: error.message };
 
   revalidateCars();
+
+  if (expertise && created) {
+    const expertiseError = await storeExpertise(supabase, created.id as string, expertise);
+    if (expertiseError) {
+      return { ok: false, error: `Véhicule créé, mais l’expertise n’a pas été enregistrée : ${expertiseError}` };
+    }
+  }
 
   if (pro !== undefined && created) {
     const proError = await saveProPrice(supabase, created.id as string, pro);
@@ -115,8 +163,15 @@ export async function deleteCar(
 ): Promise<ActionResult> {
   const supabase = await getAdminClient();
 
-  if (images.length) {
-    await supabase.storage.from('car-images').remove(images);
+  // Error = table missing (migration 20261218120000 not pushed): nothing to clean.
+  const { data: expertise } = await supabase
+    .from('car_expertises')
+    .select('data')
+    .eq('car_id', id)
+    .maybeSingle();
+  const paths = [...images, ...expertisePhotoPaths(expertise?.data as Expertise | undefined)];
+  if (paths.length) {
+    await supabase.storage.from('car-images').remove(paths);
   }
   const { error } = await supabase.from('cars').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
