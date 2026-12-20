@@ -10,7 +10,9 @@ import { AdminNav } from '@/components/admin/AdminNav';
 import { CarForm } from '@/components/admin/CarForm';
 import { ExpertisePanel, type ExpertiseSummary } from '@/components/admin/ExpertisePanel';
 import { isExpertise } from '@/lib/expertise';
+import { PosterPanel } from '@/components/admin/PosterPanel';
 import { PublishCarButton } from '@/components/admin/PublishCarButton';
+import { defaultPosterAudience, isPosterable, posterOf, POSTER_AUDIENCES } from '@/lib/poster';
 import { WhatsAppShareLink } from '@/components/admin/WhatsAppShareLink';
 import { whatsappShareUrl } from '@/lib/server/meta';
 
@@ -57,6 +59,16 @@ export default async function EditCarPage({
     photos: expertise.photos.length,
   };
   const customs = customsRow ? normalizeCustoms(customsRow) : DEFAULT_CUSTOMS;
+  const posterAudiences = POSTER_AUDIENCES.filter((a) => posterOf(car, a)?.missing.length === 0);
+  const posterBlocked = isPosterable(car)
+    ? POSTER_AUDIENCES.filter((a) => !posterAudiences.includes(a)).map((audience) => ({
+        audience,
+        reason:
+          audience === 'export'
+            ? 'saisissez un prix HT (TVA récupérable) pour créer l’affiche export.'
+            : 'saisissez le prix TTC.',
+      }))
+    : [];
 
   return (
     <div>
@@ -75,9 +87,16 @@ export default async function EditCarPage({
           </h1>
           <div className="flex flex-wrap items-start gap-3">
             {car.status !== 'vendu' && <WhatsAppShareLink href={whatsappShareUrl(car)} />}
-            <PublishCarButton carId={car.id} />
+            <PublishCarButton
+              carId={car.id}
+              posterChoices={posterAudiences}
+              defaultPoster={defaultPosterAudience(car) ?? 'none'}
+            />
           </div>
         </div>
+        {isPosterable(car) && (
+          <PosterPanel car={car} available={posterAudiences} blocked={posterBlocked} />
+        )}
         {!expertiseRow.error && <ExpertisePanel carId={car.id} summary={expertiseSummary} />}
         <CarForm car={car} customs={customs} proPrice={proPrice} proEnabled={!pro.error} />
       </main>

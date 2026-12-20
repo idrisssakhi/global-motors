@@ -4,10 +4,29 @@ import { useState, useTransition } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Share2 } from 'lucide-react';
 
 import { publishCarNow } from '@/app/admin/actions';
-import type { NetworkOutcome } from '@/lib/server/social';
+import type { PosterAudience } from '@/lib/poster';
+import type { NetworkOutcome, PostPoster } from '@/lib/server/social';
 
-/** Publish (or re-publish) a saved car to the connected Facebook/Instagram. */
-export function PublishCarButton({ carId }: { carId: string }) {
+const POSTER_LABEL: Record<PostPoster, string> = {
+  export: 'Affiche export (HT)',
+  france: 'Affiche France (TTC)',
+  none: 'Sans affiche (photos seules)',
+};
+
+/**
+ * Publish (or re-publish) a saved car to the connected Facebook/Instagram,
+ * led by the chosen poster (src/lib/poster.ts).
+ */
+export function PublishCarButton({
+  carId,
+  posterChoices = [],
+  defaultPoster = 'none',
+}: {
+  carId: string;
+  posterChoices?: PosterAudience[];
+  defaultPoster?: PostPoster;
+}) {
+  const [poster, setPoster] = useState<PostPoster>(defaultPoster);
   const [pending, startTransition] = useTransition();
   const [outcomes, setOutcomes] = useState<NetworkOutcome[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +36,7 @@ export function PublishCarButton({ carId }: { carId: string }) {
     setError(null);
     setOutcomes(null);
     startTransition(async () => {
-      const res = await publishCarNow(carId);
+      const res = await publishCarNow(carId, poster);
       if (res.outcomes) setOutcomes(res.outcomes);
       else setError(res.error ?? 'Une erreur est survenue.');
     });
@@ -25,6 +44,22 @@ export function PublishCarButton({ carId }: { carId: string }) {
 
   return (
     <div className="flex flex-col items-end gap-2">
+      {posterChoices.length > 0 && (
+        <label className="flex items-center gap-2 text-xs text-muted">
+          En tête du post
+          <select
+            value={poster}
+            onChange={(e) => setPoster(e.target.value as PostPoster)}
+            className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-primary"
+          >
+            {[...posterChoices, 'none' as const].map((p) => (
+              <option key={p} value={p}>
+                {POSTER_LABEL[p]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <button
         type="button"
         onClick={publish}

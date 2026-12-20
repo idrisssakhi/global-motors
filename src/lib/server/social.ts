@@ -1,4 +1,6 @@
 import type { createClient } from '@/lib/supabase/server';
+import { defaultPosterAudience, posterOf, posterPath, type PosterAudience } from '@/lib/poster';
+import { SITE } from '@/lib/site';
 import type { Car } from '@/lib/types';
 import {
   buildCaption,
@@ -36,12 +38,33 @@ export type NetworkOutcome = { network: 'facebook' | 'instagram'; ok: boolean; m
  * Publish one car to the connected Page and Instagram account, and log each
  * attempt in social_posts. Never throws: failures are returned and logged.
  */
-export async function publishCar(supabase: ServerSupabase, car: Car): Promise<NetworkOutcome[]> {
+/**
+ * What leads the post: a poster (« affiche », src/lib/poster.ts) for that
+ * audience, or 'none' for photos only. Omitted: the default audience.
+ */
+export type PostPoster = PosterAudience | 'none';
+
+/** Poster URL (absolute, JPEG, fetched by Meta) or null when none applies. */
+function posterUrlFor(car: Car, choice: PostPoster | undefined): string | null {
+  const audience = choice === undefined ? defaultPosterAudience(car) : choice === 'none' ? null : choice;
+  if (!audience) return null;
+  const poster = posterOf(car, audience);
+  if (!poster || poster.missing.length) return null;
+  return `${SITE.url.replace(/\/$/, '')}${posterPath(car, audience, 'feed')}`;
+}
+
+export async function publishCar(
+  supabase: ServerSupabase,
+  car: Car,
+  options: { poster?: PostPoster } = {}
+): Promise<NetworkOutcome[]> {
   const settings = await loadSocialSettings(supabase);
   if (!metaConfigured() || !settings?.fb_page_id || !settings.fb_page_token) {
     return [{ network: 'facebook', ok: false, message: 'Aucun compte Facebook connecté.' }];
   }
-  const images = socialImageUrls(car);
+  // Poster first, then the photos (Instagram carousels stop at 10 items).
+  const poster = posterUrlFor(car, options.poster);
+  const images = [...(poster ? [poster] : []), ...socialImageUrls(car)].slice(0, 10);
   if (!images.length) {
     return [{ network: 'facebook', ok: false, message: 'Ajoutez au moins une photo avant de publier.' }];
   }

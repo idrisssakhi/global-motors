@@ -9,7 +9,7 @@ import { DEFAULT_CUSTOMS, type CustomsSettings } from '@/lib/customs';
 import { buildSlug } from '@/lib/format';
 import { LEAD_STATUSES, type Car, type CarInput, type LeadStatus } from '@/lib/types';
 import { expertisePhotoPaths, isExpertise, type Expertise } from '@/lib/expertise';
-import { loadSocialSettings, publishCar, type NetworkOutcome } from '@/lib/server/social';
+import { loadSocialSettings, publishCar, type NetworkOutcome, type PostPoster } from '@/lib/server/social';
 
 export type ActionResult = { ok: boolean; error?: string };
 
@@ -303,7 +303,8 @@ export async function disconnectSocial(): Promise<ActionResult> {
 
 /** Manual "Publier maintenant" from a car's edit page. */
 export async function publishCarNow(
-  carId: string
+  carId: string,
+  poster?: PostPoster
 ): Promise<{ ok: boolean; error?: string; outcomes?: NetworkOutcome[] }> {
   const supabase = await getAdminClient();
   const { data: car, error } = await supabase
@@ -313,7 +314,8 @@ export async function publishCarNow(
     .maybeSingle();
   if (error || !car) return { ok: false, error: error?.message ?? 'Véhicule introuvable.' };
 
-  const outcomes = await publishCar(supabase, car as Car);
+  const choice = poster === 'france' || poster === 'export' || poster === 'none' ? poster : undefined;
+  const outcomes = await publishCar(supabase, car as Car, { poster: choice });
   revalidateSocial();
   return { ok: outcomes.some((o) => o.ok), outcomes };
 }
