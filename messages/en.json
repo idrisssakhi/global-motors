@@ -13,7 +13,8 @@
     "pauseMotion": "Pause animations",
     "playMotion": "Resume animations",
     "blog": "Guides",
-    "pro": "Trade"
+    "pro": "Trade",
+    "process": "How to buy"
   },
   "home": {
     "metaTitle": "SKH Global Motors — Recent & premium cars for sale in France and Europe",
@@ -121,7 +122,9 @@
     "marketEuTitle": "Europe",
     "marketEuDesc": "Sales to private and business customers across the European Union: 3-month warranty, extendable on request, compliant invoice, COC, registration documents and delivery by truck or on transit plates.",
     "marketEuCta": "Ask for delivery",
-    "soldCta": "Vehicles already sold"
+    "soldCta": "Vehicles already sold",
+    "quickSearchTitle": "Find your vehicle",
+    "quickSearchCta": "Search"
   },
   "cars": {
     "metaTitle": "Vehicle stock",
@@ -168,7 +171,17 @@
     "anyBudget": "Max budget · any",
     "upTo": "Up to {price}",
     "fromYear": "From {year}",
-    "sortPromo": "Deals first"
+    "sortPromo": "Deals first",
+    "maxKm": "Max. mileage",
+    "anyKm": "Mileage · any",
+    "kmUpTo": "Up to {km} km",
+    "conditionLabel": "Condition",
+    "conditionAll": "New and used",
+    "condition": {
+      "neuf": "New",
+      "occasion": "Used"
+    },
+    "incomingOnly": "Incoming only"
   },
   "car": {
     "incomingTitle": "Incoming vehicle",
@@ -238,7 +251,17 @@
     "oldPrice": "Was",
     "savings": "You save {amount}",
     "savingsShort": "−{amount}",
-    "promoOff": "−{percent}%"
+    "promoOff": "−{percent}%",
+    "deliveredDz": "Delivered to Algeria · excl. duties and taxes",
+    "withCargo": "With cargo",
+    "withConvoy": "With driver",
+    "deliveryTitle": "Delivery to Algeria",
+    "deliveryCargo": "Sea cargo",
+    "deliveryCargoHint": "+ {fee} · cheapest",
+    "deliveryConvoy": "Driver delivery",
+    "deliveryConvoyHint": "+ {fee} · fastest",
+    "deliveryNote": "Vehicle price + flat delivery fee. Algerian duties and taxes are extra.",
+    "deliveryHow": "How it works"
   },
   "status": {
     "disponible": "Available",
@@ -360,7 +383,12 @@
     "inventoryHint": "Consular scale: {fixed} + {per100} per €100 declared. Leave blank to use the vehicle value.",
     "student": "Student or intern (−{rate} on chancery fees)",
     "payConsulate": "Payable at the consulate, before departure",
-    "payAlgeria": "Payable in Algeria"
+    "payAlgeria": "Payable in Algeria",
+    "parallelRate": "Parallel market rate",
+    "parallelTitle": "Real cost at the parallel rate (€1 = {rate} DZD)",
+    "parallelHint": "If you change your euros on the parallel market to pay the taxes in dinars.",
+    "waShare": "Send this estimate on WhatsApp",
+    "waShareMessage": "Hello, here is my customs estimate:\n• Regime: {regime}\n• Fuel: {fuel}\n• Age: {age}\n• Engine: {cc}\n• Vehicle price: {price}\nEstimated amount: {due} (≈ {dueEur}).\nCould you confirm it?"
   },
   "lead": {
     "name": "Full name",
@@ -467,7 +495,8 @@
     "terms": "Terms of use",
     "cookies": "Cookies",
     "dataDeletion": "Data deletion",
-    "pro": "Partner garages"
+    "pro": "Partner garages",
+    "serviceProcess": "Buying & delivery"
   },
   "common": {
     "loading": "Loading…",
@@ -689,5 +718,67 @@
     "resetDone": "Password changed. You are signed in.",
     "resetError": "The change failed. Try again.",
     "backToAccount": "Go to my trade area"
+  },
+  "process": {
+    "metaTitle": "How to buy and delivery to Algeria",
+    "metaDescription": "Reservation with a 10% deposit, balance within 7 days, export paperwork prepared and delivery to Algeria by sea cargo or driver.",
+    "eyebrow": "How to buy",
+    "title": "Buying your vehicle, step by step.",
+    "lead": "From reservation to delivery in Algeria: simple rules, written in advance, and an advisor with you all the way.",
+    "ctaStock": "See available vehicles",
+    "ctaDelivery": "Our delivery offers",
+    "stepsEyebrow": "How it works",
+    "stepsTitle": "Five steps, from choosing to handing over the keys.",
+    "step1Title": "Choose the vehicle",
+    "step1Desc": "Pick from our stock or ask us to find one. We confirm availability and import eligibility, then send you a purchase order.",
+    "step2Title": "Reservation · {deposit}% deposit",
+    "step2Desc": "The vehicle is reserved in your name once we receive a deposit of {deposit}% of the price, and taken off sale.",
+    "step3Title": "Balance within {days} days",
+    "step3Desc": "The balance is paid by bank transfer within {days} days of the reservation.",
+    "step4Title": "Export paperwork",
+    "step4Desc": "We prepare the invoice (excl. VAT for export when VAT is recoverable), the transfer certificate and the vehicle documents for customs.",
+    "step5Title": "Handover or delivery",
+    "step5Desc": "Pick-up at the showroom by appointment, or delivery to Algeria by sea cargo or by driver.",
+    "payTitle": "Payment terms",
+    "payLead": "The same rules for all our customers, in France and abroad.",
+    "payDeposit": "deposit to reserve the vehicle",
+    "payBalance": "to pay the balance",
+    "payDaysValue": "{days} days",
+    "payTransferValue": "Transfer",
+    "payTransfer": "bank transfer, in euros",
+    "payNote": "The purchase order states the price, the deposit paid and the deadline for the balance.",
+    "deliveryEyebrow": "Delivery to Algeria",
+    "deliveryTitle": "Two ways to receive your vehicle.",
+    "deliveryLead": "A flat price, known before you buy and shown on every eligible vehicle.",
+    "perVehicle": "per vehicle",
+    "cargoTitle": "Sea cargo",
+    "cargoTag": "Cheapest",
+    "cargoP1": "Your vehicle is shipped by sea to Algeria",
+    "cargoP2": "Longer lead time, depending on sailings",
+    "cargoP3": "Departure formalities prepared by us",
+    "convoyTitle": "Driver delivery",
+    "convoyTag": "Fastest",
+    "convoyP1": "A professional driver takes your vehicle to Algeria",
+    "convoyP2": "The shortest lead time",
+    "convoyP3": "Followed up by your advisor",
+    "deliveryNote": "Flat fees exclude Algerian customs duties and taxes. The place and date of delivery are confirmed on the purchase order.",
+    "ctaSimulator": "Estimate duties and taxes",
+    "faqEyebrow": "FAQ",
+    "faqTitle": "Before you reserve",
+    "faq1Q": "When is the vehicle reserved?",
+    "faq1A": "As soon as we receive the {deposit}% deposit: the vehicle is taken off sale and reserved in your name.",
+    "faq2Q": "How long do I have to pay the balance?",
+    "faq2A": "The balance is paid by bank transfer within {days} days of the reservation.",
+    "faq3Q": "Does the delivery price include Algerian customs?",
+    "faq3A": "No. The flat fee covers transporting the vehicle. Customs duties and taxes are paid in Algeria; our calculator gives you an estimate before you buy.",
+    "faq4Q": "Can I see the vehicle before paying?",
+    "faq4A": "Yes, by appointment at our showroom. We can also send detailed photos, a video and the vehicle report.",
+    "faq5Q": "How do I know whether a vehicle can be imported into Algeria?",
+    "faq5A": "Each listing shows the possible regimes (resident under 3 years, CCR return under 5 years). Your advisor confirms it with you before the purchase order.",
+    "ctaTitle": "Interested in a vehicle?",
+    "ctaText": "Write to us: we check availability and send you the purchase order.",
+    "ctaWhatsapp": "Talk to an advisor on WhatsApp",
+    "ctaContact": "Contact us",
+    "whatsappMsg": "Hello, I would like to reserve a vehicle. Could you explain the process?"
   }
 }

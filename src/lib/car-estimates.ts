@@ -1,6 +1,7 @@
 import { computeCustoms, toCustomsFuel, type AgeBracket, type CustomsRegime, type CustomsSettings } from '@/lib/customs';
 import { carAgeYears, dzRoutes, type DzRoute } from '@/lib/eligibility';
 import type { Car } from '@/lib/types';
+import { exportPrice } from '@/lib/delivery';
 
 /** Customs age bracket for a car (new, never registered → 0; unknown → 3). */
 export function ageBracketOf(car: Car): AgeBracket {
@@ -12,7 +13,7 @@ export function ageBracketOf(car: Car): AgeBracket {
 
 /** Price used for export: HT when VAT is recoverable, TTC otherwise. */
 export function exportPriceOf(car: Car): number {
-  return car.vat_recoverable && car.price_ht ? car.price_ht : car.price_eur;
+  return exportPrice(car);
 }
 
 export interface DeliveredEstimate {

@@ -14,6 +14,7 @@ import { MotionToggle } from './MotionToggle';
 const links = [
   { href: '/voitures', key: 'cars' },
   { href: '/simulateur-dedouanement', key: 'simulator' },
+  { href: '/demarche', key: 'process' },
   { href: '/blog', key: 'blog' },
   { href: '/a-propos', key: 'about' },
   { href: '/contact', key: 'contact' },

@@ -9,6 +9,7 @@ const STATIC_PATHS: { path: string; priority: number; freq: MetadataRoute.Sitema
   { path: '', priority: 1, freq: 'weekly' },
   { path: '/voitures', priority: 0.9, freq: 'daily' },
   { path: '/simulateur-dedouanement', priority: 0.9, freq: 'monthly' },
+  { path: '/demarche', priority: 0.8, freq: 'monthly' },
   { path: '/blog', priority: 0.7, freq: 'weekly' },
   { path: '/a-propos', priority: 0.5, freq: 'yearly' },
   { path: '/contact', priority: 0.6, freq: 'yearly' },

@@ -5,14 +5,16 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { FUEL_TYPES, GEARBOX_TYPES } from '@/lib/types';
 import { DZ_ROUTES } from '@/lib/eligibility';
-import { formatPrice } from '@/lib/format';
+import { formatNumber, formatPrice } from '@/lib/format';
 import type { Locale } from '@/i18n/routing';
 
 type Params = Record<string, string | undefined>;
 
 const BUDGETS = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000];
+const MILEAGES = [10000, 20000, 30000, 50000, 75000, 100000];
+const CONDITIONS = ['neuf', 'occasion'] as const;
 /** Filters inside the collapsible panel (search and sort stay visible on phones). */
-const PANEL_KEYS = ['make', 'fuel', 'gearbox', 'maxPrice', 'minYear', 'dz'] as const;
+const PANEL_KEYS = ['make', 'fuel', 'gearbox', 'maxPrice', 'minYear', 'maxKm', 'condition', 'dz', 'incoming'] as const;
 
 export function CarFilters({
   makes,
@@ -48,6 +50,12 @@ export function CarFilters({
     current.gearbox && { key: 'gearbox', label: (GEARBOX_TYPES as readonly string[]).includes(current.gearbox) ? tg(current.gearbox) : current.gearbox },
     current.maxPrice && { key: 'maxPrice', label: t('upTo', { price: formatPrice(Number(current.maxPrice), locale) }) },
     current.minYear && { key: 'minYear', label: t('fromYear', { year: current.minYear }) },
+    current.maxKm && { key: 'maxKm', label: t('kmUpTo', { km: formatNumber(Number(current.maxKm), locale) }) },
+    current.condition && (CONDITIONS as readonly string[]).includes(current.condition) && {
+      key: 'condition',
+      label: t(`condition.${current.condition as (typeof CONDITIONS)[number]}`),
+    },
+    current.incoming && { key: 'incoming', label: t('incomingOnly') },
     current.dz && {
       key: 'dz',
       label:
@@ -145,6 +153,26 @@ export function CarFilters({
         </label>
 
         <label className={panelItem}>
+          <span className="sr-only">{t('maxKm')}</span>
+          <select value={current.maxKm ?? ''} onChange={(e) => update('maxKm', e.target.value)} className="field">
+            <option value="">{t('anyKm')}</option>
+            {MILEAGES.map((km) => (
+              <option key={km} value={String(km)}>{t('kmUpTo', { km: formatNumber(km, locale) })}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className={panelItem}>
+          <span className="sr-only">{t('conditionLabel')}</span>
+          <select value={current.condition ?? ''} onChange={(e) => update('condition', e.target.value)} className="field">
+            <option value="">{t('conditionAll')}</option>
+            {CONDITIONS.map((c) => (
+              <option key={c} value={c}>{t(`condition.${c}`)}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className={panelItem}>
           <span className="sr-only">{t('dzRoute')}</span>
           <select value={current.dz ?? ''} onChange={(e) => update('dz', e.target.value)} className="field">
             <option value="">{t('dzAll')}</option>
@@ -153,6 +181,18 @@ export function CarFilters({
               <option key={r} value={r}>{t(`dzOption.${r}`)}</option>
             ))}
           </select>
+        </label>
+
+        <label
+          className={`${open ? 'flex' : 'flex max-lg:hidden'} min-h-[2.75rem] cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 px-4 text-sm text-ink/90 transition-colors hover:border-white/25`}
+        >
+          <input
+            type="checkbox"
+            checked={current.incoming === '1'}
+            onChange={(e) => update('incoming', e.target.checked ? '1' : '')}
+            className="h-4 w-4 cursor-pointer accent-accent"
+          />
+          {t('incomingOnly')}
         </label>
 
         <label className="block">

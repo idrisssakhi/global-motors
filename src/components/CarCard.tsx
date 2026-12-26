@@ -10,16 +10,20 @@ import { carTitle } from '@/lib/car-i18n';
 import { DzBadges } from '@/components/DzBadges';
 import { formatPrice, formatNumber } from '@/lib/format';
 import { promoDisplay, promoOf } from '@/lib/promo';
+import { deliveredPrices, type DeliveryRates } from '@/lib/delivery';
 import { Logo } from './Logo';
 
 export function CarCard({
   car,
   locale,
   priority = false,
+  delivery,
 }: {
   car: CarSummary;
   locale: Locale;
   priority?: boolean;
+  /** Delivery offers to Algeria; shown on export-eligible cars still for sale. */
+  delivery?: DeliveryRates;
 }) {
   const t = useTranslations();
   const title = carTitle(car, locale);
@@ -28,6 +32,13 @@ export function CarCard({
   const promo = promoOf(car);
   const showHT = car.vat_recoverable && car.price_ht != null;
   const shown = promo && promoDisplay(promo, showHT);
+  const delivered = delivery && car.export_dz && !isSold ? deliveredPrices(car, delivery) : null;
+  const deliveredRows = delivered
+    ? ([
+        ['cargo', delivered.cargo],
+        ['convoy', delivered.convoy],
+      ] as const).filter((r): r is readonly ['cargo' | 'convoy', number] => r[1] != null)
+    : [];
 
   return (
     <Link
@@ -121,6 +132,23 @@ export function CarCard({
             </li>
           ))}
         </ul>
+
+        {deliveredRows.length > 0 && (
+          <div className="-mt-1 mb-5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
+              <Ship className="h-3.5 w-3.5 text-accent" aria-hidden />
+              {t('car.deliveredDz')}
+            </p>
+            <dl className="mt-1.5 grid grid-cols-2 gap-2">
+              {deliveredRows.map(([key, value]) => (
+                <div key={key}>
+                  <dt className="text-[11px] text-muted">{t(key === 'cargo' ? 'car.withCargo' : 'car.withConvoy')}</dt>
+                  <dd className="text-sm font-semibold tabular-nums text-white">{formatPrice(value, locale)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/[0.07] pt-4">
           <div className="min-w-0">

@@ -52,6 +52,12 @@ export interface CustomsSettings {
   ccr_consular_rate: number;
   ccr_student_discount: number;
   ccr_inspection_dzd: number;
+  /** Flat price of the maritime (cargo) delivery to Algeria. */
+  delivery_cargo_eur: number;
+  /** Flat price of the delivery by a driver (convoyeur). */
+  delivery_convoy_eur: number;
+  /** Informal-market DZD per € (0 = not shown). */
+  parallel_rate_dzd: number;
 }
 
 export const DEFAULT_CUSTOMS: CustomsSettings = {
@@ -78,6 +84,9 @@ export const DEFAULT_CUSTOMS: CustomsSettings = {
   ccr_consular_rate: 0.04,
   ccr_student_discount: 0.5,
   ccr_inspection_dzd: 8000,
+  delivery_cargo_eur: 900,
+  delivery_convoy_eur: 1200,
+  parallel_rate_dzd: 278,
 };
 
 /**

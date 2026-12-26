@@ -28,6 +28,20 @@ const GROUPS: { title: string; description?: string; fields: FieldDef[] }[] = [
         unit: 'DA',
         hint: 'Taux utilisé pour convertir la valeur CIF en dinars.',
       },
+      {
+        key: 'parallel_rate_dzd',
+        label: 'Dinars pour 1 € — marché parallèle',
+        unit: 'DA',
+        hint: 'Affiche dans le simulateur le coût réel des taxes pour un client qui change ses euros (0 = masqué).',
+      },
+    ],
+  },
+  {
+    title: 'Livraison vers l’Algérie',
+    description: 'Forfaits affichés sur les cartes, les fiches véhicule et la page « Démarche d’achat ».',
+    fields: [
+      { key: 'delivery_cargo_eur', label: 'Cargo (maritime)', unit: '€' },
+      { key: 'delivery_convoy_eur', label: 'Convoyeur', unit: '€' },
     ],
   },
   {

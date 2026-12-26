@@ -7,13 +7,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { filterCars, type CarSummary } from '@/lib/car-filters';
+import type { DeliveryRates } from '@/lib/delivery';
 import { CarCard } from '@/components/CarCard';
 import { CarFilters } from '@/components/CarFilters';
 import { SOLD_ANCHOR, SoldCars } from '@/components/SoldCars';
 
 type Params = Record<string, string | undefined>;
 
-const KEYS = ['q', 'make', 'fuel', 'gearbox', 'maxPrice', 'minYear', 'exportDz', 'dz', 'sort'];
+const KEYS = ['q', 'make', 'fuel', 'gearbox', 'maxPrice', 'minYear', 'maxKm', 'condition', 'incoming', 'exportDz', 'dz', 'sort'];
 
 /**
  * Filters the inventory in the browser: the page stays static (ISR) and the
@@ -24,12 +25,14 @@ export function CarList({
   makes,
   soldTotal = 0,
   locale,
+  delivery,
 }: {
   /** Cars still for sale; sold ones are paged in by <SoldCars>. */
   cars: CarSummary[];
   makes: string[];
   soldTotal?: number;
   locale: Locale;
+  delivery?: DeliveryRates;
 }) {
   const t = useTranslations('cars');
   const [params, setParams] = useState<Params>({});
@@ -58,6 +61,9 @@ export function CarList({
         gearbox: params.gearbox,
         maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
         minYear: params.minYear ? Number(params.minYear) : undefined,
+        maxKm: params.maxKm ? Number(params.maxKm) : undefined,
+        condition: params.condition,
+        incoming: params.incoming === '1',
         // Old shared links used ?exportDz=1; it now maps to dz=any.
         dz: params.dz ?? (params.exportDz === '1' ? 'any' : undefined),
         q: params.q,
@@ -101,7 +107,7 @@ export function CarList({
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.04, ease: [0.16, 1, 0.3, 1] }}
               >
-                <CarCard car={car} locale={locale} priority={i < 3} />
+                <CarCard car={car} locale={locale} priority={i < 3} delivery={delivery} />
               </motion.div>
             ))}
           </AnimatePresence>

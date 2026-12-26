@@ -17,14 +17,16 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { SITE, whatsappLink } from '@/lib/site';
 import { pageMeta } from '@/lib/seo';
-import { getCustomsSettings, getFeaturedCars } from '@/lib/cars';
+import { getCustomsSettings, getFeaturedCars, getMakes } from '@/lib/cars';
 import { toSummary } from '@/lib/car-filters';
+import { deliveryRates } from '@/lib/delivery';
 import { autoDealerSchema, faqSchema } from '@/lib/structured-data';
 import { Hero } from '@/components/home/Hero';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { Showcase } from '@/components/home/Showcase';
 import { ProcessRoute } from '@/components/home/ProcessRoute';
 import { Markets } from '@/components/home/Markets';
+import { QuickSearch } from '@/components/home/QuickSearch';
 import { SectionHeading } from '@/components/SectionHeading';
 import { CarCard } from '@/components/CarCard';
 import { CustomsSimulator } from '@/components/CustomsSimulator';
@@ -57,7 +59,7 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations('home');
   const tl = await getTranslations('lead');
-  const [cars, customs] = await Promise.all([getFeaturedCars(6), getCustomsSettings()]);
+  const [cars, customs, makes] = await Promise.all([getFeaturedCars(6), getCustomsSettings(), getMakes()]);
   const wa = whatsappLink();
 
   const why = [
@@ -105,6 +107,17 @@ export default async function HomePage({
 
       {/* Featured stock. While the stock is empty, the tailored search offer
           takes this slot instead of an "our stock is coming" placeholder. */}
+      {cars.length > 0 && (
+        <section className="container-x pt-16 sm:pt-20" aria-labelledby="quick-search-title">
+          <FadeIn>
+            <h2 id="quick-search-title" className="font-display mb-4 text-xl font-semibold text-white">
+              {t('quickSearchTitle')}
+            </h2>
+            <QuickSearch makes={makes} />
+          </FadeIn>
+        </section>
+      )}
+
       {cars.length > 0 ? (
         <section className="container-x py-24 sm:py-32">
           <SectionHeading eyebrow={t('featuredEyebrow')} title={t('featuredTitle')} subtitle={t('featuredSubtitle')}>
@@ -121,7 +134,7 @@ export default async function HomePage({
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cars.map((car, i) => (
               <FadeIn key={car.id} delay={i * 0.06}>
-                <CarCard car={toSummary(car)} locale={locale as Locale} />
+                <CarCard car={toSummary(car)} locale={locale as Locale} delivery={deliveryRates(customs)} />
               </FadeIn>
             ))}
           </div>

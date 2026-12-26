@@ -33,6 +33,7 @@ import { toSummary } from '@/lib/car-filters';
 import { toCustomsFuel } from '@/lib/customs';
 import { dzRoutes } from '@/lib/eligibility';
 import { ageBracketOf, deliveredEstimates, exportPriceOf } from '@/lib/car-estimates';
+import { deliveredPrices, deliveryRates } from '@/lib/delivery';
 import { carDescription, carTitle } from '@/lib/car-i18n';
 import { DzBadges } from '@/components/DzBadges';
 import { formatDate, formatDzd, formatNumber, formatPrice } from '@/lib/format';
@@ -108,6 +109,13 @@ export default async function CarDetailPage({
   const ageBracket = ageBracketOf(car);
   // "Delivered to Algeria" estimate for each route the car qualifies for.
   const estimates = deliveredEstimates(car, customs);
+  const delivered = car.export_dz && !sold ? deliveredPrices(car, deliveryRates(customs)) : null;
+  const deliveryRows = delivered
+    ? [
+        { key: 'cargo' as const, total: delivered.cargo, fee: customs.delivery_cargo_eur },
+        { key: 'convoy' as const, total: delivered.convoy, fee: customs.delivery_convoy_eur },
+      ].filter((r) => r.total != null)
+    : [];
   const wa = whatsappLink(t('whatsappMsg', { car: `${car.make} ${car.model}`, year: car.year }));
   const video = car.video_url ? videoEmbed(car.video_url) : null;
 
@@ -328,6 +336,34 @@ export default async function CarDetailPage({
                 </div>
               )}
 
+              {deliveryRows.length > 0 && (
+                <div className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Ship className="h-4 w-4 text-accent" aria-hidden />
+                    {t('deliveryTitle')}
+                  </p>
+                  <dl className="mt-3 space-y-2.5">
+                    {deliveryRows.map((r) => (
+                      <div key={r.key} className="flex items-baseline justify-between gap-3">
+                        <dt className="text-xs text-muted">
+                          <span className="block text-sm font-medium text-white">
+                            {t(r.key === 'cargo' ? 'deliveryCargo' : 'deliveryConvoy')}
+                          </span>
+                          {t(r.key === 'cargo' ? 'deliveryCargoHint' : 'deliveryConvoyHint', { fee: formatPrice(r.fee, loc) })}
+                        </dt>
+                        <dd className="font-display shrink-0 text-lg font-semibold tabular-nums text-white">
+                          {formatPrice(r.total!, loc)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-[11px] leading-snug text-muted">
+                    {t('deliveryNote')}{' '}
+                    <Link href="/demarche" className="text-accent underline underline-offset-2">{t('deliveryHow')}</Link>
+                  </p>
+                </div>
+              )}
+
               {(wa || SITE.phone) && (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {wa && (
@@ -403,7 +439,7 @@ export default async function CarDetailPage({
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((c, i) => (
               <FadeIn key={c.id} delay={i * 0.06}>
-                <CarCard car={toSummary(c)} locale={loc} />
+                <CarCard car={toSummary(c)} locale={loc} delivery={deliveryRates(customs)} />
               </FadeIn>
             ))}
           </div>

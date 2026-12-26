@@ -10,6 +10,11 @@ export interface CarFilters {
   gearbox?: string;
   maxPrice?: number;
   minYear?: number;
+  maxKm?: number;
+  /** 'neuf' (never registered, < 100 km) or 'occasion'. */
+  condition?: string;
+  /** Only cars in transit ("en arrivage"). */
+  incoming?: boolean;
   exportDz?: boolean;
   /** Algerian import route the car must qualify for. */
   dz?: string;
@@ -81,6 +86,11 @@ export function toSummary(car: Car): CarSummary {
   };
 }
 
+/** New = never registered and under 100 km (same rule as the customs age bracket). */
+export function isNewCar(car: Pick<Car, 'mileage_km' | 'first_registration'>): boolean {
+  return car.mileage_km < 100 && !car.first_registration;
+}
+
 export function filterCars<T extends CarSummaryFields>(cars: T[], f: CarFilters): T[] {
   const q = f.q?.trim().toLowerCase();
   const out = cars.filter(
@@ -90,6 +100,9 @@ export function filterCars<T extends CarSummaryFields>(cars: T[], f: CarFilters)
       (!f.gearbox || car.gearbox === f.gearbox) &&
       (!f.maxPrice || car.price_eur <= f.maxPrice) &&
       (!f.minYear || car.year >= f.minYear) &&
+      (!f.maxKm || car.mileage_km <= f.maxKm) &&
+      (!f.condition || (f.condition === 'neuf') === isNewCar(car)) &&
+      (!f.incoming || car.status === 'en_arrivage') &&
       (!f.exportDz || car.export_dz) &&
       (!f.dz || (f.dz === 'any' ? car.export_dz : dzRoutes(car).includes(f.dz as DzRoute))) &&
       (!q ||

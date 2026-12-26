@@ -13,7 +13,8 @@
     "pauseMotion": "Mettre en pause les animations",
     "playMotion": "Relancer les animations",
     "blog": "Guides",
-    "pro": "Espace pro"
+    "pro": "Espace pro",
+    "process": "Démarche"
   },
   "home": {
     "metaTitle": "SKH Global Motors — Vente de véhicules récents et premium en France et en Europe",
@@ -121,7 +122,9 @@
     "marketEuTitle": "Europe",
     "marketEuDesc": "Vente aux clients particuliers et professionnels de l’Union européenne : garantie de 3 mois, extensible sur demande, facture conforme, COC, documents d’immatriculation et livraison par camion ou plaques de transit.",
     "marketEuCta": "Demander une livraison",
-    "soldCta": "Véhicules déjà vendus"
+    "soldCta": "Véhicules déjà vendus",
+    "quickSearchTitle": "Trouvez votre véhicule",
+    "quickSearchCta": "Rechercher"
   },
   "cars": {
     "metaTitle": "Stock de véhicules",
@@ -168,7 +171,17 @@
     "anyBudget": "Budget max · tous",
     "upTo": "Jusqu’à {price}",
     "fromYear": "À partir de {year}",
-    "sortPromo": "Promotions d’abord"
+    "sortPromo": "Promotions d’abord",
+    "maxKm": "Kilométrage max.",
+    "anyKm": "Kilométrage · tous",
+    "kmUpTo": "Jusqu’à {km} km",
+    "conditionLabel": "État",
+    "conditionAll": "Neuf et occasion",
+    "condition": {
+      "neuf": "Neuf",
+      "occasion": "Occasion"
+    },
+    "incomingOnly": "En arrivage uniquement"
   },
   "car": {
     "incomingTitle": "Véhicule en arrivage",
@@ -238,7 +251,17 @@
     "oldPrice": "Ancien prix",
     "savings": "Vous économisez {amount}",
     "savingsShort": "−{amount}",
-    "promoOff": "−{percent} %"
+    "promoOff": "−{percent} %",
+    "deliveredDz": "Livré en Algérie · hors droits et taxes",
+    "withCargo": "Avec cargo",
+    "withConvoy": "Avec convoyeur",
+    "deliveryTitle": "Livraison en Algérie",
+    "deliveryCargo": "Cargo maritime",
+    "deliveryCargoHint": "+ {fee} · le plus économique",
+    "deliveryConvoy": "Convoyeur",
+    "deliveryConvoyHint": "+ {fee} · le plus rapide",
+    "deliveryNote": "Prix du véhicule + forfait de livraison. Droits et taxes algériens en supplément.",
+    "deliveryHow": "Comment ça marche"
   },
   "status": {
     "disponible": "Disponible",
@@ -360,7 +383,12 @@
     "inventoryHint": "Barème consulaire : {fixed} + {per100} par tranche de 100 € déclarés. Laissez vide pour utiliser la valeur du véhicule.",
     "student": "Étudiant ou stagiaire (−{rate} sur les droits de chancellerie)",
     "payConsulate": "À payer au consulat, avant le départ",
-    "payAlgeria": "À payer en Algérie"
+    "payAlgeria": "À payer en Algérie",
+    "parallelRate": "Taux marché parallèle",
+    "parallelTitle": "Coût réel au taux parallèle (1 € = {rate} DA)",
+    "parallelHint": "Si vous changez vos euros sur le marché parallèle pour payer les taxes en dinars.",
+    "waShare": "Envoyer cette estimation sur WhatsApp",
+    "waShareMessage": "Bonjour, voici mon estimation de dédouanement :\n• Régime : {regime}\n• Énergie : {fuel}\n• Âge : {age}\n• Cylindrée : {cc}\n• Prix du véhicule : {price}\nMontant estimé : {due} (≈ {dueEur}).\nPouvez-vous me la confirmer ?"
   },
   "lead": {
     "name": "Nom complet",
@@ -467,7 +495,8 @@
     "terms": "Conditions d’utilisation",
     "cookies": "Cookies",
     "dataDeletion": "Suppression des données",
-    "pro": "Garages partenaires"
+    "pro": "Garages partenaires",
+    "serviceProcess": "Démarche d’achat & livraison"
   },
   "common": {
     "loading": "Chargement…",
@@ -689,5 +718,67 @@
     "resetDone": "Mot de passe modifié. Vous êtes connecté.",
     "resetError": "La modification a échoué. Réessayez.",
     "backToAccount": "Aller à mon espace pro"
+  },
+  "process": {
+    "metaTitle": "Démarche d’achat et livraison en Algérie",
+    "metaDescription": "Réservation avec 10 % d’acompte, solde sous 7 jours, dossier export préparé et livraison en Algérie par cargo ou convoyeur.",
+    "eyebrow": "Démarche d’achat",
+    "title": "Acheter votre véhicule, étape par étape.",
+    "lead": "De la réservation à la livraison en Algérie : des règles simples, écrites à l’avance, et un conseiller qui vous suit jusqu’au bout.",
+    "ctaStock": "Voir les véhicules disponibles",
+    "ctaDelivery": "Nos offres de livraison",
+    "stepsEyebrow": "Comment ça se passe",
+    "stepsTitle": "Cinq étapes, du choix à la remise des clés.",
+    "step1Title": "Choix du véhicule",
+    "step1Desc": "Choisissez dans notre stock ou demandez une recherche. Nous confirmons la disponibilité et l’éligibilité à l’import, puis vous envoyons un bon de commande.",
+    "step2Title": "Réservation · {deposit} % d’acompte",
+    "step2Desc": "Le véhicule est réservé à votre nom à réception d’un acompte de {deposit} % du prix, et retiré de la vente.",
+    "step3Title": "Solde sous {days} jours",
+    "step3Desc": "Le solde est réglé par virement bancaire dans les {days} jours qui suivent la réservation.",
+    "step4Title": "Dossier export",
+    "step4Desc": "Nous préparons la facture (HT à l’export quand la TVA est récupérable), le certificat de cession et les documents du véhicule pour la douane.",
+    "step5Title": "Remise ou livraison",
+    "step5Desc": "Retrait au showroom sur rendez-vous, ou livraison en Algérie par cargo maritime ou par convoyeur.",
+    "payTitle": "Conditions de paiement",
+    "payLead": "Les mêmes règles pour tous nos clients, en France comme à l’étranger.",
+    "payDeposit": "d’acompte pour réserver le véhicule",
+    "payBalance": "pour régler le solde",
+    "payDaysValue": "{days} jours",
+    "payTransferValue": "Virement",
+    "payTransfer": "bancaire, en euros",
+    "payNote": "Le bon de commande précise le prix, l’acompte versé et la date limite de paiement du solde.",
+    "deliveryEyebrow": "Livraison en Algérie",
+    "deliveryTitle": "Deux façons de recevoir votre véhicule.",
+    "deliveryLead": "Un prix forfaitaire, connu avant l’achat et affiché sur chaque véhicule éligible.",
+    "perVehicle": "par véhicule",
+    "cargoTitle": "Cargo maritime",
+    "cargoTag": "Le plus économique",
+    "cargoP1": "Expédition maritime de votre véhicule vers l’Algérie",
+    "cargoP2": "Délai plus long, selon les rotations des navires",
+    "cargoP3": "Formalités de départ préparées par nos soins",
+    "convoyTitle": "Convoyeur",
+    "convoyTag": "Le plus rapide",
+    "convoyP1": "Un convoyeur achemine votre véhicule jusqu’en Algérie",
+    "convoyP2": "Le délai le plus court",
+    "convoyP3": "Suivi assuré par votre conseiller",
+    "deliveryNote": "Forfaits hors droits et taxes de dédouanement en Algérie. Le lieu et la date de livraison sont confirmés sur le bon de commande.",
+    "ctaSimulator": "Estimer les droits et taxes",
+    "faqEyebrow": "Questions fréquentes",
+    "faqTitle": "Avant de réserver",
+    "faq1Q": "Quand le véhicule est-il réservé ?",
+    "faq1A": "Dès réception de l’acompte de {deposit} % : le véhicule est retiré de la vente et réservé à votre nom.",
+    "faq2Q": "Combien de temps ai-je pour payer le solde ?",
+    "faq2A": "Le solde est à régler par virement bancaire dans les {days} jours qui suivent la réservation.",
+    "faq3Q": "Le prix de livraison comprend-il la douane algérienne ?",
+    "faq3A": "Non. Le forfait couvre l’acheminement du véhicule. Les droits et taxes de dédouanement sont payés en Algérie ; notre simulateur vous en donne une estimation avant l’achat.",
+    "faq4Q": "Puis-je voir le véhicule avant de payer ?",
+    "faq4A": "Oui, sur rendez-vous à notre showroom. Nous pouvons aussi vous envoyer des photos et une vidéo détaillées, ainsi que le rapport du véhicule.",
+    "faq5Q": "Comment savoir si un véhicule peut être importé en Algérie ?",
+    "faq5A": "Chaque fiche indique les régimes possibles (résident moins de 3 ans, retour CCR moins de 5 ans). Votre conseiller le confirme avec vous avant le bon de commande.",
+    "ctaTitle": "Un véhicule vous intéresse ?",
+    "ctaText": "Écrivez-nous : nous vérifions la disponibilité et vous envoyons le bon de commande.",
+    "ctaWhatsapp": "Parler à un conseiller sur WhatsApp",
+    "ctaContact": "Nous contacter",
+    "whatsappMsg": "Bonjour, je souhaite réserver un véhicule. Pouvez-vous m’expliquer la démarche ?"
   }
 }

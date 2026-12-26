@@ -12,6 +12,7 @@ import {
   Home,
   Info,
   Leaf,
+  MessageCircle,
   Ship,
 } from 'lucide-react';
 
@@ -29,6 +30,7 @@ import {
   type CustomsSettings,
 } from '@/lib/customs';
 import { formatDzd, formatNumber, formatPercent, formatPrice } from '@/lib/format';
+import { whatsappLink } from '@/lib/site';
 import { AnimatedNumber } from './AnimatedNumber';
 import { LeadForm } from './LeadForm';
 
@@ -77,6 +79,7 @@ export function CustomsSimulator({
   const [freight, setFreight] = useState(String(initial?.freightEur ?? settings.default_freight_eur));
   const [insurance, setInsurance] = useState(String(initial?.insuranceEur ?? settings.default_insurance_eur));
   const [rate, setRate] = useState(String(initial?.exchangeRate ?? settings.exchange_rate_dzd));
+  const [parallel, setParallel] = useState(String(settings.parallel_rate_dzd || ''));
   const [currency, setCurrency] = useState<'dzd' | 'eur'>('dzd');
   const [inventory, setInventory] = useState('');
   const [student, setStudent] = useState(false);
@@ -104,6 +107,23 @@ export function CustomsSimulator({
   };
   const r = computeCustoms(input, settings);
   const fx = input.exchangeRate;
+  // What the duties really cost a buyer who changes euros on the informal market.
+  const showParallel = settings.parallel_rate_dzd > 0;
+  const parallelRate = num(parallel);
+  const parallelEur = showParallel && parallelRate > 0 ? r.amountDue / parallelRate : null;
+
+  const regimeLabel = regime === 'ccr' ? t('regimeCcr') : t('regimeStandard');
+  const waShare = whatsappLink(
+    t('waShareMessage', {
+      regime: regimeLabel,
+      fuel: t(FUELS.find((f) => f.key === fuel)!.label),
+      age: t(`age${age}` as 'age0'),
+      cc: fuel === 'electrique' ? '—' : `${formatNumber(input.engineCc, locale)} cm³`,
+      price: formatPrice(input.priceEur, locale),
+      due: formatDzd(r.amountDue, locale),
+      dueEur: formatPrice(r.amountDueEur, locale),
+    })
+  );
 
   const money = (dzd: number) => (currency === 'dzd' ? formatDzd(dzd, locale) : formatPrice(dzd / fx, locale));
   const alt = (dzd: number) => (currency === 'dzd' ? formatPrice(dzd / fx, locale) : formatDzd(dzd, locale));
@@ -319,6 +339,17 @@ export function CustomsSimulator({
           <NumberField id="sim-rate" label={t('exchangeRate')} value={rate} onChange={setRate} suffix="DA" />
         </div>
         <p className="mt-2 text-xs text-muted">{t('exchangeHint')}</p>
+        {showParallel && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <NumberField
+              id="sim-parallel"
+              label={t('parallelRate')}
+              value={parallel}
+              onChange={setParallel}
+              suffix="DA"
+            />
+          </div>
+        )}
       </div>
 
       {/* ── Result ── */}
@@ -502,13 +533,33 @@ export function CustomsSimulator({
             <span dir="ltr">1 € = {formatNumber(fx, locale)} DA</span>
           </div>
 
+          {parallelEur != null && r.amountDue > 0 && (
+            <div className="relative mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="text-xs text-muted">{t('parallelTitle', { rate: formatNumber(parallelRate, locale) })}</p>
+              <p className="font-display mt-1 text-lg font-semibold text-white">≈ {formatPrice(parallelEur, locale)}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted">{t('parallelHint')}</p>
+            </div>
+          )}
+
           <p className="relative mt-4 flex gap-2 text-xs leading-relaxed text-muted/90">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             {t('disclaimer')}
           </p>
 
+          {waShare && (
+            <a
+              href={waShare}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost relative mt-5 w-full text-sm"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden />
+              {t('waShare')}
+            </a>
+          )}
+
           {compact && (
-            <Link href="/simulateur-dedouanement" className="btn-ghost relative mt-6 w-full text-sm">
+            <Link href="/simulateur-dedouanement" className="btn-ghost relative mt-3 w-full text-sm">
               {t('quoteCta')} · {t('resultTitle')}
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>

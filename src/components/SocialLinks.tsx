@@ -11,6 +11,26 @@ export function TikTokIcon({ className }: { className?: string }) {
   );
 }
 
+/** Instagram brand glyph. */
+export function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Facebook brand glyph. */
+export function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M13.5 21v-7.5h2.53l.38-2.94H13.5V8.69c0-.85.24-1.43 1.46-1.43h1.56V4.63A21 21 0 0 0 14.25 4.5c-2.25 0-3.79 1.37-3.79 3.89v2.17H7.92v2.94h2.54V21h3.04z" />
+    </svg>
+  );
+}
+
 interface SocialLink {
   name: string;
   href: string;
@@ -20,6 +40,10 @@ interface SocialLink {
 /** Social profile pills (only configured networks are shown). */
 export function SocialLinks({ className = '', label }: { className?: string; label?: string }) {
   const links: SocialLink[] = [];
+  const instagram: string = SITE.social.instagram;
+  if (instagram) links.push({ name: 'Instagram', href: instagram, Icon: InstagramIcon });
+  const facebook: string = SITE.social.facebook;
+  if (facebook) links.push({ name: 'Facebook', href: facebook, Icon: FacebookIcon });
   const tiktok: string = SITE.social.tiktok;
   if (tiktok) links.push({ name: 'TikTok', href: tiktok, Icon: TikTokIcon });
   const google: string = SITE.social.google;
@@ -31,14 +55,18 @@ export function SocialLinks({ className = '', label }: { className?: string; lab
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       {label && <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{label}</span>}
       {links.map(({ name, href, Icon }) => {
-        const handle = href.includes('@') ? `@${href.split('@')[1].replace(/\/$/, '')}` : name;
+        const handle = href.includes('@')
+          ? `@${href.split('@')[1].replace(/\/$/, '')}`
+          : name === 'Instagram'
+            ? `@${new URL(href).pathname.replace(/\//g, '')}`
+            : name;
         return (
           <a
             key={name}
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${name} ${handle}`}
+            aria-label={handle === name ? name : `${name} ${handle}`}
             className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-sm text-ink/85 transition-colors hover:border-accent/50 hover:text-accent"
           >
             <Icon className="h-4 w-4" />

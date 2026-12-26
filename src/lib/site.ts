@@ -86,9 +86,9 @@ export const SITE = {
   policiesUpdatedAt: '2026-12-17',
 
   social: {
-    instagram: '',
+    instagram: 'https://www.instagram.com/skh.global.motors/',
     tiktok: 'https://www.tiktok.com/@skh.global.motors',
-    facebook: '',
+    facebook: 'https://www.facebook.com/profile.php?id=61581685221170',
     /** Google Business Profile (share link from Google Maps). */
     google: 'https://share.google/6tL8FzaoFelJ3KVvT',
   },
@@ -142,6 +142,14 @@ export const SITE = {
 } as const;
 
 /** WhatsApp deep link, or null when no WhatsApp number is configured. */
+/** Sale terms shown on the "Démarche d'achat" page. */
+export const PURCHASE_TERMS = {
+  /** Deposit that reserves the vehicle, in % of the price. */
+  depositPercent: 10,
+  /** Days to pay the balance after the reservation. */
+  balanceDays: 7,
+} as const;
+
 export function whatsappLink(message?: string): string | null {
   if (!SITE.whatsapp) return null;
   const base = `https://wa.me/${SITE.whatsapp}`;
